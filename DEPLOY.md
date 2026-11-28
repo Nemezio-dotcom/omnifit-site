@@ -159,15 +159,28 @@ tracking script):
 | `booking_time_selected` | Calendly's `calendly.date_and_time_selected` message from the embed, accepted only from a calendly.com origin | `cta_location` |
 | `booking_completed` | Calendly's `calendly.event_scheduled` message from the embed (the booking is confirmed), accepted only from a calendly.com origin, once per page load. Nothing in the message's payload is read or sent | `cta_location` |
 
-**Meta Pixel (Nov 25, 2026).** Two things reach Meta and nothing else, both
-without parameters:
+**Meta Pixel (Nov 25, 2026; founders click events Nov 28, 2026).** Two things
+reach Meta from every page, both without parameters, and three more from
+`/in-home-stretching-founders` only:
 
-| Meta event | When | Sent by |
-|---|---|---|
-| `PageView` | every page load on the production hostnames, except `/fit-check` | the loader in `pages/headers/site-header.html` |
-| `Schedule` | a booking is completed in an inline Calendly embed (the same moment as `booking_completed`), once per page load | `site/site.js`, only when `window.fbq` exists |
+| Meta event | When | Params | Sent by |
+|---|---|---|---|
+| `PageView` | every page load on the production hostnames, except `/fit-check` | none | the loader in `pages/headers/site-header.html` |
+| `Schedule` | a booking is completed in an inline Calendly embed (the same moment as `booking_completed`), once per page load | none | `site/site.js`, only when `window.fbq` exists |
+| `InitiateCheckout` | founders page only: a "Book Your First Visit" button tapped (hero, founders rate box, phone sticky bar; the same moment as `booking_cta_click`), every tap | `content_name: "Founders First Visit"` | `site/site.js` |
+| `CalendlyTimeSelected` (custom, `trackCustom`) | founders page only: Calendly's `calendly.date_and_time_selected` message from the embed (the same moment as `booking_time_selected`), every time a day and time is picked | none | `site/site.js` |
+| `Contact` | founders page only: the "Question first? Text me at 619-259-0630" link (`sms:`) tapped, every tap | `content_name: "Founders text link"` | `site/site.js` |
 
-No click, phone, email, Fit Check, rates or assistant event is sent to Meta.
+The three founders events go through one helper, `meta()`, which checks
+`typeof window.fbq === 'function'`, swallows any error, and never cancels or
+delays the tap: with the pixel blocked the buttons and the text link work
+exactly as they do with it. `content_name` is a fixed label. The fallback
+link under the embed ("open the booking page") is a link to calendly.com,
+not a booking button, and sends no `InitiateCheckout`. The text link sends
+nothing to GA4. In Ads Manager, `Schedule` stays the conversion event; the
+three click events are funnel steps and must not be counted as bookings.
+
+No other click, phone, email, Fit Check, rates or assistant event is sent to Meta.
 `fbq('init')` carries the pixel ID only (no advanced matching), autoConfig
 is off so Meta's script sends no button text, form details or page metadata
 of its own, and there is no noscript image. Meta's script downloads after
@@ -216,9 +229,10 @@ server inside Chromium to prove the real production condition, stubs gtag.js
 and Meta's fbevents.js so no hit reaches Google or Meta, intercepts
 google-analytics.com, clarity.ms and facebook.com, and asserts every event
 above with its params, Clarity and the Meta Pixel absent on `/fit-check`, no
-request to any of the three services on a non-production host, and a
+request to any of the three services on a non-production host, a
 simulated completed booking sending `booking_completed` and `Schedule` exactly
-once. The local server sends the Content-Security-Policy from `public/_headers`,
+once, and the founders page's three Meta click events on their elements
+(and nothing to Meta, and no error, with the pixel absent). The local server sends the Content-Security-Policy from `public/_headers`,
 so a request the policy blocked would fail the run. Details in
 `tools/README.md`; the results table is in `archive/REPORT-through-2026-11-26.md`
 (Meta Pixel run).

@@ -110,8 +110,19 @@
                               page load   cta_location
    cta_location / form_location is the page slug ("home" for /).
    Meta Pixel (owner, Nov 25 2026): window.fbq exists under the same rule as
-   gtag, except on /fit-check. ONE event is sent to Meta from here: Schedule,
-   beside booking_completed, with no parameters. PageView is the loader's. */
+   gtag, except on /fit-check. PageView is the loader's. Sent from here:
+     Schedule               beside booking_completed, no parameters (any page
+                            with an inline Calendly embed)
+   and, on /in-home-stretching-founders ONLY (owner, Nov 28 2026):
+     InitiateCheckout       a booking button tapped (beside booking_cta_click)
+                            content_name "Founders First Visit"
+     CalendlyTimeSelected   custom event; a day and time picked inside the
+                            embed (beside booking_time_selected), no parameters
+     Contact                the "Text me" link (sms:) tapped
+                            content_name "Founders text link"
+   content_name is a fixed label, never anything about the visitor. Every call
+   goes through meta(), which does nothing when the pixel is absent or blocked
+   and never throws; no listener here delays or cancels a navigation. */
 (function () {
   function track(name, params) {
     if (typeof window.gtag === 'function') {
@@ -122,6 +133,16 @@
   }
 
   var slug = location.pathname.replace(/\/+$/, '').replace(/^\//, '') || 'home';
+
+  /* Meta click events are scoped to the founders landing page. */
+  var founders = (slug === 'in-home-stretching-founders');
+  function meta(method, name, params) {
+    try {
+      if (typeof window.fbq !== 'function') return;
+      if (params) window.fbq(method, name, params);
+      else window.fbq(method, name);
+    } catch (e) {}
+  }
 
   function closest(el, sel) {
     return el && el.closest ? el.closest(sel) : null;
@@ -147,13 +168,17 @@
     try { return new URL(a.getAttribute('href'), location.href).hostname.toLowerCase(); } catch (e) { return ''; }
   }
 
-  /* Clicks: Calendly, tel:, mailto: */
+  /* Clicks: Calendly, tel:, mailto:, and the founders page's sms: text link */
   document.addEventListener('click', function (e) {
     var a = closest(e.target, 'a[href]');
     if (!a) return;
     var href = (a.getAttribute('href') || '').trim();
     if (/^tel:/i.test(href)) { track('phone_click', { cta_location: slug }); return; }
     if (/^mailto:/i.test(href)) { track('email_click', { cta_location: slug }); return; }
+    if (/^sms:/i.test(href)) {
+      if (founders) meta('track', 'Contact', { content_name: 'Founders text link' });
+      return;
+    }
     var host = linkHost(a);
     if (host === 'calendly.com' || /\.calendly\.com$/.test(host)) {
       track('book_consultation_click', { cta_location: slug, cta_label: label(a), cta_position: position(a) });
@@ -180,6 +205,7 @@
     var a = closest(e.target, 'a[href^="#"]');
     if (a && bookingTarget(a)) {
       track('booking_cta_click', { cta_location: slug, cta_label: label(a), cta_position: position(a) });
+      if (founders) meta('track', 'InitiateCheckout', { content_name: 'Founders First Visit' });
     }
   });
   var embed = document.querySelector('.calendly-inline-widget');
@@ -203,6 +229,7 @@
     if (!e.data) return;
     if (e.data.event === 'calendly.date_and_time_selected') {
       track('booking_time_selected', { cta_location: slug });
+      if (founders) meta('trackCustom', 'CalendlyTimeSelected');
     } else if (e.data.event === 'calendly.event_scheduled' && !booked) {
       booked = true;
       track('booking_completed', { cta_location: slug });

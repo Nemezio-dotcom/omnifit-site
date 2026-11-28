@@ -58,6 +58,7 @@ ICONS = {
     "\U0001F465": ('users', '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15.5 4.5a3.5 3.5 0 0 1 0 7"/><path d="M17 14a6 6 0 0 1 4 6"/>'),
     "\U0001F9D8": ('lotus', '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v5"/><path d="M4 18c3-2 5-5 8-5s5 3 8 5"/><path d="M4 18c2 1.5 4 2 8 2s6-.5 8-2"/>'),
     "\U0001F550": ('clock', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'),
+    "\U0001F4AC": ('message', '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>'),
     "⛳":     ('golf', '<path d="M8 21V4"/><path d="M8 4l9 3-9 3"/><path d="M4 21c0-1.5 2-2.5 4-2.5s4 1 4 2.5"/>'),
 }
 
