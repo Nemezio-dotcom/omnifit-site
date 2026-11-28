@@ -22,6 +22,12 @@
        once per page load, with nothing from the message payload; and on a
        non-production host no request reaches connect.facebook.net or
        facebook.com at all;
+     - the founders landing page's Meta click events (Nov 28 2026), on that
+       page only: InitiateCheckout (content_name "Founders First Visit") on
+       each booking button, the custom CalendlyTimeSelected on a day and time
+       picked in the embed, Contact (content_name "Founders text link") on the
+       sms: text link; Schedule unchanged beside them; and with the pixel
+       absent the same taps send nothing to Meta and raise no error;
      - the Content-Security-Policy that public/_headers sets on every page
        stops none of it: the local server sends that policy (see CSP below)
        and every page reports its violations.
@@ -554,15 +560,30 @@ async function runFitCheck(page, answers) {
         : "<script>parent.postMessage({event:'calendly.event_type_viewed'},'*');parent.postMessage({event:'calendly.date_and_time_selected'},'*');</script>" });
     await t.page.route("https://calendly.com/**", standIn);
     const named = (n) => t.ga().filter((e) => e.event === n);
+    // Meta hits by event name, each with its cd[...] parameters read back.
+    const metaOf = (x, n) => x.hits.filter((h) => h.kind === "meta" && h.event === n).map((h) => {
+      const params = {};
+      new URL(h.url).searchParams.forEach((v, k) => { const m = k.match(/^cd\[(.+)\]$/); if (m) params[m[1]] = v; });
+      return { event: h.event, id: h.id, keys: h.keys, params };
+    });
+    const metaNamed = (n) => metaOf(t, n);
+    const CHECKOUT = { event: "InitiateCheckout", id: META, keys: ["id", "ev", "cd[content_name]"], params: { content_name: "Founders First Visit" } };
+    const CONTACT = { event: "Contact", id: META, keys: ["id", "ev", "cd[content_name]"], params: { content_name: "Founders text link" } };
+    const SMS = "sms:+16192590630?&body=Hi%20Nemezio%2C%20question%20about%20the%20in-home%20stretching%20First%20Visit%3A";
     await t.page.goto(`${L}/${SLUG}?${FLAG}`);
     await t.page.waitForTimeout(400);
     assert(AREA, "nothing sent on load (the embed is below the first screen)", [], t.ga());
+    await t.waitFor(() => t.count("meta") > 0);
+    await t.page.waitForTimeout(300);
+    assert(AREA, "Meta Pixel on the landing page before any tap: one PageView, pixel ID only", [{ event: "PageView", id: META, keys: ["id", "ev"] }], t.meta());
     await t.page.click("#fh-hero a.fh-btn");
-    await t.waitFor(() => named("booking_cta_click").length >= 1);
+    await t.waitFor(() => named("booking_cta_click").length >= 1 && metaNamed("InitiateCheckout").length >= 1);
+    assert(AREA, "hero button -> Meta InitiateCheckout once, content_name \"Founders First Visit\" and nothing else", [CHECKOUT], metaNamed("InitiateCheckout"));
     assert(AREA, "hero button (scrolls to the embed) -> booking_cta_click, hero", [{ event: "booking_cta_click", params: { cta_location: SLUG, cta_label: "Book Your First Visit", cta_position: "hero" } }], named("booking_cta_click"));
     assert(AREA, "an in-page button is not a book_consultation_click", 0, named("book_consultation_click").length);
     await t.page.click(".fh-box-cta a.fh-btn");
-    await t.waitFor(() => named("booking_cta_click").length >= 2);
+    await t.waitFor(() => named("booking_cta_click").length >= 2 && metaNamed("InitiateCheckout").length >= 2);
+    assert(AREA, "offer box button -> a second Meta InitiateCheckout, same content_name", [CHECKOUT, CHECKOUT], metaNamed("InitiateCheckout"));
     assert(AREA, "offer box button -> booking_cta_click, body", { event: "booking_cta_click", params: { cta_location: SLUG, cta_label: "Book Your First Visit", cta_position: "body" } }, named("booking_cta_click")[1]);
     await scrollThrough(t.page);
     await t.waitFor(() => named("booking_section_view").length >= 1);
@@ -573,27 +594,41 @@ async function runFitCheck(page, answers) {
     await t.page.evaluate(() => window.postMessage({ event: "calendly.date_and_time_selected" }, "*"));
     await t.page.waitForTimeout(300);
     assert(AREA, "the Calendly message from any other origin sends nothing", 0, named("booking_time_selected").length);
+    assert(AREA, "nor does it send Meta CalendlyTimeSelected", 0, metaNamed("CalendlyTimeSelected").length);
     await t.page.evaluate(() => { const f = document.createElement("iframe"); f.src = "https://calendly.com/tracktest-stand-in"; document.body.appendChild(f); });
-    await t.waitFor(() => named("booking_time_selected").length >= 1);
+    await t.waitFor(() => named("booking_time_selected").length >= 1 && metaNamed("CalendlyTimeSelected").length >= 1);
     await t.page.waitForTimeout(300);
+    assert(AREA, "calendly.date_and_time_selected from calendly.com -> Meta custom event CalendlyTimeSelected once, pixel ID only, no parameters", [{ event: "CalendlyTimeSelected", id: META, keys: ["id", "ev"], params: {} }], metaNamed("CalendlyTimeSelected"));
     assert(AREA, "calendly.date_and_time_selected from calendly.com -> booking_time_selected; another Calendly message sends nothing", [{ event: "booking_time_selected", params: { cta_location: SLUG } }], named("booking_time_selected"));
     await t.page.click(".fh-book-fallback a[href*='calendly.com']");
     await t.waitFor(() => named("book_consultation_click").length >= 1);
     assert(AREA, "the fallback link is a link to calendly.com: book_consultation_click, not a booking_cta_click", { consult: [SLUG], cta: 2 }, { consult: named("book_consultation_click").map((e) => e.params.cta_location), cta: named("booking_cta_click").length });
+    assert(AREA, "the fallback link is not a booking button: no further InitiateCheckout", 2, metaNamed("InitiateCheckout").length);
+    // The text link under each booking button (Nov 28 2026): Contact to Meta,
+    // nothing to GA4 (sms: is not a tracked GA4 link).
+    assert(AREA, "one text link under each booking button (hero, offer box), the owner's sms: link, the number visible", { hrefs: [SMS, SMS], texts: ["Question first? Text me at 619-259-0630", "Question first? Text me at 619-259-0630"], after: [true, true] }, await t.page.evaluate(() => { const a = [...document.querySelectorAll("#omni-fh a[href^='sms:']")]; return { hrefs: a.map((x) => x.getAttribute("href")), texts: a.map((x) => x.textContent.trim()), after: a.map((x) => { const prev = x.parentElement.previousElementSibling; return !!prev && prev.matches("a.fh-btn[href='#fh-book']"); }) }; }));
+    const gaBefore = t.count("ga");
+    await t.page.click("#fh-hero .fh-text a");
+    await t.waitFor(() => metaNamed("Contact").length >= 1);
+    assert(AREA, "hero text link -> Meta Contact once, content_name \"Founders text link\" and nothing else", [CONTACT], metaNamed("Contact"));
+    await t.page.click(".fh-box-cta .fh-text a");
+    await t.waitFor(() => metaNamed("Contact").length >= 2);
+    await t.page.waitForTimeout(300);
+    assert(AREA, "offer box text link -> a second Meta Contact; the text link sends nothing to GA4", { contact: [CONTACT, CONTACT], ga: 0 }, { contact: metaNamed("Contact"), ga: t.count("ga") - gaBefore });
     // Completed booking: booking_completed to GA4 and Schedule to Meta, once.
-    await t.waitFor(() => t.count("meta") > 0);
-    assert(AREA, "Meta Pixel on the landing page before any booking: one PageView, pixel ID only", [{ event: "PageView", id: META, keys: ["id", "ev"] }], t.meta());
+    assert(AREA, "no Schedule before a booking is completed", 0, metaNamed("Schedule").length);
     await t.page.evaluate((p) => window.postMessage({ event: "calendly.event_scheduled", payload: p }, "*"), SCHEDULED_PAYLOAD);
     await t.page.waitForTimeout(300);
-    assert(AREA, "calendly.event_scheduled from any other origin sends nothing, to GA4 or to Meta", { ga: 0, meta: ["PageView"] }, { ga: named("booking_completed").length, meta: t.meta().map((x) => x.event) });
+    assert(AREA, "calendly.event_scheduled from any other origin sends nothing, to GA4 or to Meta", { ga: 0, schedule: 0 }, { ga: named("booking_completed").length, schedule: metaNamed("Schedule").length });
     await t.page.evaluate(() => { const f = document.createElement("iframe"); f.src = "https://calendly.com/tracktest-scheduled"; document.body.appendChild(f); });
-    await t.waitFor(() => named("booking_completed").length >= 1 && t.meta().length >= 2);
+    await t.waitFor(() => named("booking_completed").length >= 1 && metaNamed("Schedule").length >= 1);
     await t.page.waitForTimeout(400);
     assert(AREA, "calendly.event_scheduled from calendly.com, posted twice -> booking_completed exactly once, cta_location only", [{ event: "booking_completed", params: { cta_location: SLUG } }], named("booking_completed"));
-    assert(AREA, "the same booking -> Meta Schedule exactly once, pixel ID only, no parameters", [{ event: "Schedule", id: META, keys: ["id", "ev"] }], t.meta().filter((x) => x.event !== "PageView"));
+    assert(AREA, "the same booking -> Meta Schedule exactly once, pixel ID only, no parameters", [{ event: "Schedule", id: META, keys: ["id", "ev"] }], t.meta().filter((x) => x.event === "Schedule"));
     await t.page.evaluate(() => { const f = document.createElement("iframe"); f.src = "https://calendly.com/tracktest-scheduled?again"; document.body.appendChild(f); });
     await t.page.waitForTimeout(500);
-    assert(AREA, "a second embed reporting a booking in the same page load adds nothing (once per page load)", { ga: 1, meta: ["PageView", "Schedule"] }, { ga: named("booking_completed").length, meta: t.meta().map((x) => x.event) });
+    assert(AREA, "a second embed reporting a booking in the same page load adds nothing (once per page load)", { ga: 1, schedule: 1 }, { ga: named("booking_completed").length, schedule: metaNamed("Schedule").length });
+    assert(AREA, "everything this page load sent to Meta, by event", { CalendlyTimeSelected: 1, Contact: 2, InitiateCheckout: 2, PageView: 1, Schedule: 1 }, t.meta().map((x) => x.event).sort().reduce((o, e) => { o[e] = (o[e] || 0) + 1; return o; }, {}));
     const sent = t.hits.filter((x) => x.kind === "ga" || x.kind === "meta").map((x) => decodeURIComponent(x.url)).join("\n");
     assert(AREA, "nothing from the message payload (name, email, price, Calendly URIs) is in any GA4 or Meta request", [], SCHEDULED_SECRETS.filter((v) => sent.includes(v)));
     assert(AREA, "booking_time_selected is unchanged by the booking messages", 1, named("booking_time_selected").length);
@@ -602,6 +637,8 @@ async function runFitCheck(page, answers) {
     assert(AREA, "the sticky booking bar is phones only: not displayed at this width", "none", await t.page.evaluate(() => getComputedStyle(document.querySelector(".fh-sticky")).display));
     await t.context.close();
     const c = await newPage(browser, { viewport: { width: 390, height: 844 } });
+    const cErrors = [];
+    c.page.on("pageerror", (e) => cErrors.push(String(e)));
     await c.page.goto(`${L}/${SLUG}`);
     await c.page.click("#fh-hero a.fh-btn");
     await c.waitFor(() => c.logs.length >= 1);
@@ -614,7 +651,33 @@ async function runFitCheck(page, answers) {
     await c.page.click(".fh-sticky a.fh-btn");
     await c.waitFor(() => c.logs.filter((l) => l.includes("booking_cta_click")).length >= 2);
     assert(`localhost no flag /${SLUG} (390px)`, "sticky bar button (768px and under) -> booking_cta_click, sticky", "[omnifit-track] booking_cta_click {\"cta_location\":\"" + SLUG + "\",\"cta_label\":\"Book Your First Visit\",\"cta_position\":\"sticky\"}", c.logs.filter((l) => l.includes("booking_cta_click"))[1]);
+    // Pixel absent (as when a blocker removes it): the same taps still work.
+    await c.page.click("#fh-hero .fh-text a");
+    await c.page.waitForTimeout(300);
+    assert(`localhost no flag /${SLUG} (390px)`, "pixel absent: booking buttons and the text link raise no error and send nothing to Meta", { errors: [], hit: 0, fbq: "undefined" }, { errors: cErrors, hit: c.count("meta"), fbq: await c.page.evaluate(() => typeof window.fbq) });
+    const box = await c.page.evaluate(() => { const r = document.querySelector("#fh-hero .fh-text a").getBoundingClientRect(); return { tall: r.height >= 44, wide: document.documentElement.scrollWidth <= window.innerWidth }; });
+    assert(`localhost no flag /${SLUG} (390px)`, "the text link is a 44px tap target and adds no sideways scroll", { tall: true, wide: true }, box);
     await c.context.close();
+    // Phone width, production mode: the sticky bar's button is a booking button too.
+    const m = await newPage(browser, { viewport: { width: 390, height: 844 } });
+    await m.page.goto(`${L}/${SLUG}?${FLAG}`);
+    await m.waitFor(() => m.count("meta") > 0);
+    await m.page.click(".fh-sticky a.fh-btn");
+    await m.waitFor(() => metaOf(m, "InitiateCheckout").length >= 1);
+    await m.page.waitForTimeout(300);
+    assert(`${AREA} (390px)`, "sticky bar button -> Meta InitiateCheckout once", [CHECKOUT], metaOf(m, "InitiateCheckout"));
+    // Navigation is never held: the tap's default action is still pending
+    // (not prevented by the site) when the site's listeners have run.
+    const held = await m.page.evaluate(() => new Promise((resolve) => {
+      const a = document.querySelector("#fh-hero .fh-text a");
+      // Registered on document after the site's listeners: runs last in the bubble.
+      document.addEventListener("click", function h(e) { document.removeEventListener("click", h); resolve(e.__siteLeftDefault); });
+      // Capture on document, before any site listener: record what the site does to it.
+      document.addEventListener("click", function g(e) { document.removeEventListener("click", g, true); const pd = e.preventDefault.bind(e); let called = false; e.preventDefault = function () { called = true; pd(); }; Object.defineProperty(e, "__siteLeftDefault", { get: () => !called }); }, true);
+      a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    }));
+    assert(`${AREA} (390px)`, "the site's listeners never cancel the text link's own action (tracking cannot block the tap)", true, held);
+    await m.context.close();
   });
 
   await browser.close();

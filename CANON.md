@@ -279,6 +279,13 @@ brief, except the founders landing page's layout notes, which are cut to the rul
       STICKY BAR (phones): "Founders rate: $99" and a "Book Your First Visit" button. It is a second
       "$99" on this one surface, beside its "founders" label. The share image carries no price and no
       date. The page itself carries no tracking code.
+      TEXT LINK (owner brief, Nov 28 2026): directly under each "Book Your First Visit" button in the
+      page body (the hero and the founders rate box), one secondary text link, "Question first? Text
+      me at 619-259-0630", to
+      sms:+16192590630?&body=Hi%20Nemezio%2C%20question%20about%20the%20in-home%20stretching%20First%20Visit%3A
+      Smaller and lighter than the button, the gold line "message" icon from site/icons.py, a 44px
+      tap target, the number always visible as text. The sticky bar carries no text link (it is the
+      rate and the button, as above). The link is on this page only.
     WHAT THE CLIENT NEEDS: a quiet room with floor space. The table comes
       with him. Wear clothes you can move in.
     PAYMENT TERMS (owner decisions, Nov 21 2026; verbatim sentences):
@@ -711,7 +718,7 @@ STANDING COPY RULES
 
 SITE FACTS
   REDIRECTS: the list lives in build.py REDIRECTS (public/_redirects is generated, never edited). The owner's Squarespace URL mapping of Oct 17 2026 is authoritative; booking URLs go to the Calendly consultation link; /blog is a 302 until the Journal has a post.
-  MEASUREMENT: ONE setup, all in the repo, NO Google Tag Manager; loaders in pages/headers/site-header.html, every event in site/site.js. IDs: Google Analytics 4 G-0K6VLEC2VJ · Microsoft Clarity yzawpvwvdf · Meta Pixel 3596878003826620. RETIRED, never in public/: GTM-5P4CKPT2, Clarity ulpgsrkd98, AW-16616873404, G-QTG1ZLR0NQ, any "dataLayer.push". All three load on the production hostnames only; Clarity and the Meta Pixel NEVER load on /fit-check. Meta receives PageView and Schedule and nothing else: no parameters, no personal data, no advanced matching, no noscript image.
+  MEASUREMENT: ONE setup, all in the repo, NO Google Tag Manager; loaders in pages/headers/site-header.html, every event in site/site.js. IDs: Google Analytics 4 G-0K6VLEC2VJ · Microsoft Clarity yzawpvwvdf · Meta Pixel 3596878003826620. RETIRED, never in public/: GTM-5P4CKPT2, Clarity ulpgsrkd98, AW-16616873404, G-QTG1ZLR0NQ, any "dataLayer.push". All three load on the production hostnames only; Clarity and the Meta Pixel NEVER load on /fit-check. Meta receives PageView and Schedule site-wide, without parameters, and, FROM /in-home-stretching-founders ONLY (owner brief, Nov 28 2026), three click events: InitiateCheckout with content_name "Founders First Visit" (a "Book Your First Visit" button tapped), the custom event CalendlyTimeSelected with no parameters (a day and time picked in the inline Calendly embed), and Contact with content_name "Founders text link" (the text link tapped). Nothing else reaches Meta. content_name is a fixed label and the only parameter anywhere; no personal data, no advanced matching, no noscript image. Schedule stays the one completed-booking event and is never duplicated. Every call from site/site.js is guarded (it does nothing when the pixel is absent or blocked) and none delays or cancels a navigation.
   KEY EVENTS (GA4): book_consultation_click · generate_lead · phone_click · email_click · fit_check_start · fit_check_complete (individual answers are NEVER sent) · rates_section_view · rates_chooser_result (no price is sent) · booking_cta_click · booking_section_view · booking_time_selected · booking_completed (with Meta's Schedule) · assistant_open · assistant_message · assistant_cta_click (no message text is sent). Parameters and manual steps: DEPLOY.md "Measurement".
   ROBOTS: Googlebot, Google-Extended, GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, PerplexityBot and Bingbot are allowed site-wide; /api/ is disallowed for every agent.
 

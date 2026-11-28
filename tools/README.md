@@ -742,7 +742,18 @@ NODE_PATH="$(npm root -g)" node tools/tracktest.js
 ```
 
 What it proves (46 assertions on Oct 17, 2026; 89 since the Meta Pixel run,
-Nov 26, 2026, all passing; the tables are in archive/REPORT-through-2026-11-26.md):
+Nov 26, 2026; 103 since the Founders text link run, Nov 28, 2026, all passing;
+the earlier tables are in archive/REPORT-through-2026-11-26.md). Section 10
+also proves the founders landing page's Meta click events: `InitiateCheckout`
+(`content_name` "Founders First Visit") on the hero, founders box and sticky
+bar buttons and not on the fallback link; the custom `CalendlyTimeSelected`
+on `calendly.date_and_time_selected` from a calendly.com origin only;
+`Contact` (`content_name` "Founders text link") on each text link, with
+nothing sent to GA4; `Schedule` still exactly once; the exact tally of what
+one page load sent to Meta; and, with the pixel absent, the same taps
+raising no error and sending nothing. It also checks that a text link sits
+directly after each body booking button with the owner's `sms:` href, is
+44px tall, and that the site's listeners never cancel its default action.
 
 - The production branch runs on the real hostname: Chromium is launched with
   `--host-resolver-rules` mapping `www.omnifittraining.com` to the local
