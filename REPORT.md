@@ -283,7 +283,7 @@ It printed that one warning and no other. The title and the H1 were the same on 
 
 # Founders text link run — "Text me" link under each booking button, three Meta click events (owner brief Nov 28, 2026)
 
-Two changes, `/in-home-stretching-founders` only. **Not merged:** the owner asked to see the diff, a phone screenshot and the event map first. The work is on branch `ccr-98da5fd3-xhnxug`.
+Two changes, `/in-home-stretching-founders` only. The owner saw the diff, a phone screenshot and the event map first and approved the merge the same day (Nov 28, 2026); merged to main from branch `ccr-98da5fd3-xhnxug`.
 
 ## What changed
 
@@ -332,7 +332,7 @@ Screenshots: `report-assets/2026-11-28-founders-text-link-hero-390.png`, `...-bo
 
 ## Needs the owner
 
-1. **Approve the merge.** Nothing is on main yet.
+1. **Merge: approved by the owner, Nov 28, 2026.** Done.
 2. **Privacy policy, not touched, as instructed.** It says the Meta Pixel is used "to measure the results of our advertising", which still describes this. It does not list events, so nothing in it became false.
 3. **In Ads Manager keep `Schedule` as the conversion event.** `InitiateCheckout`, `CalendlyTimeSelected` and `Contact` are funnel steps. After the deploy, Events Manager > Test events should show each one from the element in the table above.
 
