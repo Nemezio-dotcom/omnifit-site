@@ -15,16 +15,18 @@ each built page is compared with the same file on origin/main, and a cut of
 more than a quarter of its visible copy, a changed title or H1, or a keyword
 phrase gone from its headings prints as a WARNING, never a failure. The checks include the
 measurement rule (CANON MEASUREMENT): no retired tracking ID or dataLayer
-push anywhere in public/, the GA4 / Clarity / Meta Pixel IDs at most once per
-page, no Meta noscript image, no user data on the pixel's init, and a
-Content-Security-Policy in _headers that lets the pixel through; its fixtures
-run first too.
+push anywhere in public/, the GA4 / Clarity / Meta Pixel / OpenAI Measurement
+Pixel IDs at most once per page, no Meta noscript image, no user data on
+either pixel's init (and nothing but the pixel ID on OpenAI's), and a
+Content-Security-Policy in _headers that lets both pixels through; its
+fixtures run first too.
 
 Sources
   pages/<slug>.html                 page body (one Squarespace Code Block each)
   pages/headers/<slug>-header.html  per-page header injection (JSON-LD, etc.)
   pages/headers/site-header.html    site-wide header injection (GA4 + Clarity
-                                    + Meta Pixel, production only; HubSpot
+                                    + Meta Pixel + OpenAI Measurement Pixel,
+                                    production only; HubSpot
                                     deferral; geo meta; entity graph)
   pages/footer.html                 site-wide footer (style + markup + script)
   pages/home-1..7.html              homepage sections, concatenated in HOME_ORDER
@@ -411,10 +413,11 @@ NOT_FOUND_HTML = f"""<!DOCTYPE html>
 # deliberately narrow: it stops other sites framing the pages (clickjacking),
 # plugins, and <base> hijacking, and upgrades any stray http:// asset. It does
 # NOT allowlist scripts: every page runs inline scripts (and GA4, Clarity,
-# the Meta Pixel, HubSpot, Calendly), so a script-src policy would need
+# the Meta Pixel, the OpenAI Measurement Pixel, HubSpot, Calendly), so a
+# script-src policy would need
 # 'unsafe-inline' and buy little for the breakage risk. check_csp_pixel()
 # fails the build check if a fetch directive is ever added here without the
-# Meta Pixel's two hosts. Permissions-Policy leaves payment alone
+# Meta Pixel's two hosts and the OpenAI pixel's two. Permissions-Policy leaves payment alone
 # (Calendly takes the consultation deposit).
 # Browser caching (Oct 25 2026): fonts never change (a year, immutable); images
 # keep their file names when replaced, so they get 30 days rather than a year.
@@ -939,7 +942,8 @@ def redirect_selftest(rules, built, known):
 # or header grew its own copy.
 TRACKING_BANNED = ("GTM-5P4CKPT2", "ulpgsrkd98", "AW-16616873404", "G-QTG1ZLR0NQ", "dataLayer.push")
 META_PIXEL = "3596878003826620"
-TRACKING_ONCE = ("G-0K6VLEC2VJ", "yzawpvwvdf", META_PIXEL)
+OPENAI_PIXEL = "Y3q2it2mfwmfPiZcYq7s8x"
+TRACKING_ONCE = ("G-0K6VLEC2VJ", "yzawpvwvdf", META_PIXEL, OPENAI_PIXEL)
 # Meta Pixel (owner, Nov 25 2026). Two shapes that must never ship:
 #   noscript  - Meta's <noscript> image beacon. Its URL is the pixel's hit
 #               endpoint, which the script builds for itself, so the literal
@@ -948,12 +952,34 @@ TRACKING_ONCE = ("G-0K6VLEC2VJ", "yzawpvwvdf", META_PIXEL)
 #               advanced matching (email, phone, name). The site sends none.
 META_NOSCRIPT_RE = re.compile(r"facebook\.com/tr\b")
 META_INIT_USERDATA_RE = re.compile(r"""fbq\(\s*['"]init['"]\s*,[^,()]*,""")
+# OpenAI Measurement Pixel, the ChatGPT ads pixel (owner, Dec 3 2026). One
+# shape that must never ship:
+#   oaiinit   - anything on oaiq('init', {...}) besides pixelId. "user" is
+#               OpenAI's manual advanced matching (hashed email, phone,
+#               name); "debug" logs the pixel's activity to every visitor's
+#               console and belongs to a test, not to the live site. The
+#               site sends the pixel ID and nothing else.
+# (Automatic advanced matching is a switch in OpenAI Ads Manager that the
+# pixel's script reads from OpenAI's server; no file here can show it.
+# DEPLOY.md "Measurement" carries it as a manual setting.)
+OAI_INIT_RE = re.compile(r"""oaiq\(\s*['"]init['"]\s*,([^()]*)\)""")  # the whole options argument, nested objects included
+OAI_INIT_KEY_RE = re.compile(r"""(?:^|[,{\s])['"]?([A-Za-z_$][\w$]*)['"]?\s*:""")
+
+
+def oai_init_extras(text):
+    """Every key other than pixelId, at any depth, on any oaiq('init', {...})
+    in text."""
+    extras = []
+    for m in OAI_INIT_RE.finditer(text):
+        extras += [k for k in OAI_INIT_KEY_RE.findall(m.group(1)) if k != "pixelId"]
+    return extras
 
 
 def check_tracking(files):
     """files: {relative path: text} for everything under public/.
     Problems: 'banned: <needle> in <file>', 'repeated: <id> x<n> in <page>',
-    'noscript: ...' and 'userdata: ...' (the two Meta Pixel shapes above)."""
+    'noscript: ...' and 'userdata: ...' (the two Meta Pixel shapes above) and
+    'oaiinit: ...' (the OpenAI pixel shape above)."""
     problems = []
     for rel in sorted(files):
         text = files[rel]
@@ -964,6 +990,10 @@ def check_tracking(files):
             problems.append(f"noscript: Meta Pixel image beacon (facebook.com/tr) in {rel}")
         if META_INIT_USERDATA_RE.search(text):
             problems.append(f"userdata: fbq('init') carries a third argument (advanced matching) in {rel}")
+        extras = oai_init_extras(text)
+        if extras:
+            problems.append(f"oaiinit: oaiq('init') carries {', '.join(sorted(set(extras)))} besides pixelId "
+                            f"(user = advanced matching, debug = console logging) in {rel}")
         if rel.endswith(".html"):
             for ident in TRACKING_ONCE:
                 n = text.count(ident)
@@ -976,9 +1006,17 @@ def check_tracking(files):
 # connect.facebook.net, and its hits go to www.facebook.com as an image
 # request or a beacon. A directive that is absent falls back to default-src;
 # with no default-src either, the browser allows the request.
-CSP_PIXEL_NEEDS = (("script-src-elem", "script-src", "https://connect.facebook.net"),
-                   ("img-src", None, "https://www.facebook.com"),
-                   ("connect-src", None, "https://www.facebook.com"))
+# The OpenAI Measurement Pixel (Dec 3 2026), from OpenAI's own CSP table
+# (developers.openai.com/ads/measurement-pixel): its script and its per-pixel
+# configuration come from bzrcdn.openai.com, and its events go to
+# bzr.openai.com by fetch or beacon, with an image request as the fallback.
+CSP_PIXEL_NEEDS = (("script-src-elem", "script-src", "https://connect.facebook.net", "Meta Pixel"),
+                   ("img-src", None, "https://www.facebook.com", "Meta Pixel"),
+                   ("connect-src", None, "https://www.facebook.com", "Meta Pixel"),
+                   ("script-src-elem", "script-src", "https://bzrcdn.openai.com", "OpenAI pixel"),
+                   ("connect-src", None, "https://bzrcdn.openai.com", "OpenAI pixel"),
+                   ("connect-src", None, "https://bzr.openai.com", "OpenAI pixel"),
+                   ("img-src", None, "https://bzr.openai.com", "OpenAI pixel"))
 
 
 def csp_of(headers_txt):
@@ -994,8 +1032,9 @@ def csp_of(headers_txt):
 
 
 def check_csp_pixel(csp):
-    """Problems if the policy would stop the Meta Pixel's script or its hits.
-    A source list passes when it names the host (or its scheme, or *)."""
+    """Problems if the policy would stop the Meta Pixel's or the OpenAI
+    pixel's script or hits. A source list passes when it names the host (or
+    its scheme, or *)."""
     if csp is None:
         return []
     directives = {}
@@ -1004,7 +1043,7 @@ def check_csp_pixel(csp):
         if words:
             directives.setdefault(words[0].lower(), [w.lower() for w in words[1:]])
     problems = []
-    for name, fallback, host in CSP_PIXEL_NEEDS:
+    for name, fallback, host, pixel in CSP_PIXEL_NEEDS:
         chain = [d for d in (name, fallback, "default-src") if d]
         governing = next((d for d in chain if d in directives), None)
         if governing is None:
@@ -1013,28 +1052,43 @@ def check_csp_pixel(csp):
         bare = host.split("//", 1)[1]
         wildcard = "*." + bare.split(".", 1)[1]
         if not ({host, bare, "https:", "*", "https://" + wildcard, wildcard} & set(sources)):
-            problems.append(f"csp: {governing} does not allow {host} (the Meta Pixel's {name} request)")
+            problems.append(f"csp: {governing} does not allow {host} (the {pixel}'s {name} request)")
     return problems
 
 
 def csp_selftest():
     """Policies that must pass and must fail, so a green CSP result comes
     from a check seen failing. Returns the fixtures that misbehaved."""
+    META_OK = ("script-src 'self' 'unsafe-inline' https://connect.facebook.net; img-src 'self' https://www.facebook.com; "
+               "connect-src 'self' https://www.facebook.com")
+    OAI_OK = ("script-src 'self' 'unsafe-inline' https://bzrcdn.openai.com; img-src 'self' https://bzr.openai.com; "
+              "connect-src 'self' https://bzr.openai.com https://bzrcdn.openai.com")
+    BOTH_OK = ("script-src 'self' 'unsafe-inline' https://connect.facebook.net https://bzrcdn.openai.com; "
+               "img-src 'self' https://www.facebook.com https://bzr.openai.com; "
+               "connect-src 'self' https://www.facebook.com https://bzr.openai.com https://bzrcdn.openai.com")
     ok = ("frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests",
-          "script-src 'self' 'unsafe-inline' https://connect.facebook.net; img-src 'self' https://www.facebook.com; connect-src 'self' https://www.facebook.com",
+          BOTH_OK,
+          "script-src 'self' https://connect.facebook.net https://*.openai.com; img-src https://www.facebook.com *.openai.com; "
+          "connect-src https://www.facebook.com https://*.openai.com",
           "default-src https: 'unsafe-inline'")
-    fail = (("script-src 'self' 'unsafe-inline'", 1),
-            ("img-src 'self' data:", 1),
-            ("connect-src 'self'", 1),
-            ("default-src 'self'", 3),
-            ("script-src 'self' https://connect.facebook.net; default-src 'self'", 2))
+    # (policy, problems in all, of which the Meta Pixel's, of which the OpenAI pixel's)
+    fail = (("script-src 'self' 'unsafe-inline'", 2, 1, 1),
+            ("img-src 'self' data:", 2, 1, 1),
+            ("connect-src 'self'", 3, 1, 2),
+            ("default-src 'self'", 7, 3, 4),
+            ("script-src 'self' https://connect.facebook.net; default-src 'self'", 6, 2, 4),
+            (META_OK, 4, 0, 4),      # Meta's hosts named, OpenAI's forgotten
+            (OAI_OK, 3, 3, 0),       # and the other way round
+            (BOTH_OK.replace(" https://bzrcdn.openai.com", "", 1), 1, 0, 1))  # OpenAI's script host named for connect-src only
     bad = []
     for csp in ok:
         if check_csp_pixel(csp):
             bad.append(f"flagged a policy that lets the pixel through: {csp}")
-    for csp, n in fail:
-        if len(check_csp_pixel(csp)) != n:
-            bad.append(f"expected {n} csp problem(s) for: {csp}")
+    for csp, n, n_meta, n_oai in fail:
+        got = check_csp_pixel(csp)
+        counts = (len(got), sum("Meta Pixel" in g for g in got), sum("OpenAI pixel" in g for g in got))
+        if counts != (n, n_meta, n_oai):
+            bad.append(f"expected {(n, n_meta, n_oai)} csp problem(s) (all, Meta, OpenAI), got {counts} for: {csp}")
     if csp_of("/*\n  X-Frame-Options: SAMEORIGIN\n  Content-Security-Policy: default-src 'self'\n\n/assets/*\n  Cache-Control: x\n") != "default-src 'self'":
         bad.append("csp_of did not read the /* block")
     if csp_of("https://:project.pages.dev/*\n  Content-Security-Policy: default-src 'self'\n") is not None:
@@ -1088,6 +1142,29 @@ def tracking_selftest(files):
                 bad.append(f"{want} fixture in {where}: expected [{want}], got {got}")
     if not re.search(r"""fbq\(\s*['"]init['"]\s*,\s*META\s*\)""", files[page]):
         bad.append(f"{page} should carry the pixel's two-argument init, fbq('init', META)")
+    # OpenAI pixel shape: an init with user data, with the debug flag, or with
+    # both, in either quote style, must raise 'oaiinit' alone; the init the
+    # site ships (the pixel ID only) and a measure call must raise nothing.
+    for extra in ("<script>oaiq('init', {pixelId: X, user: {email_sha256: 'ab12'}});</script>",
+                  '<script>window.oaiq("init",{pixelId:X,debug:true})</script>',
+                  '<script>oaiq("init", { "pixelId": X, "debug": true, "user": {} });</script>'):
+        for where in (page, "assets/site.js"):
+            if where not in files:
+                continue
+            mutated = dict(files)
+            mutated[where] = files[where] + "\n" + extra + "\n"
+            got = kinds(check_tracking(mutated))
+            if got != ["oaiinit"]:
+                bad.append(f"oaiinit fixture in {where}: expected [oaiinit], got {got}")
+    for harmless in ("<script>oaiq('init', { pixelId: X });</script>",
+                     "<script>oaiq('measure', 'appointment_scheduled', { type: 'customer_action' });</script>"):
+        mutated = dict(files)
+        mutated[page] = files[page] + "\n" + harmless + "\n"
+        got = kinds(check_tracking(mutated))
+        if got:
+            bad.append(f"harmless OpenAI pixel call flagged: {harmless} -> {got}")
+    if not re.search(r"""oaiq\(\s*['"]init['"]\s*,\s*\{\s*pixelId:\s*OPENAI\s*\}\s*\)""", files[page]):
+        bad.append(f"{page} should carry the OpenAI pixel's init with the pixel ID only, oaiq('init', {{ pixelId: OPENAI }})")
     return bad
 
 
@@ -1197,15 +1274,17 @@ def check():
         problems.append("_headers: preview-hostname noindex rule or security headers missing or altered")
     elif "omnifittraining.com" in HEADERS_TXT:
         problems.append("_headers: production domain must not carry X-Robots-Tag")
-    # The Content-Security-Policy must let the Meta Pixel through (fixtures
-    # first). Read from the file on disk, which is what Cloudflare serves.
+    # The Content-Security-Policy must let the Meta Pixel and the OpenAI
+    # pixel through (fixtures first). Read from the file on disk, which is
+    # what Cloudflare serves.
     problems += [f"csp check fixture misbehaved: {b}" for b in csp_selftest()]
     served_csp = csp_of(hd.read_text(encoding="utf-8")) if hd.exists() else None
     problems += [f"_headers: {p}" for p in check_csp_pixel(served_csp)]
     notes.append("csp: " + ("no Content-Security-Policy in _headers" if served_csp is None else
                  "the _headers policy carries no script-src, img-src, connect-src or default-src that "
-                 "stops the Meta Pixel (connect.facebook.net script, www.facebook.com hit)"
-                 if not check_csp_pixel(served_csp) else "the _headers policy blocks the Meta Pixel")
+                 "stops the Meta Pixel (connect.facebook.net script, www.facebook.com hit) or the "
+                 "OpenAI pixel (bzrcdn.openai.com script and configuration, bzr.openai.com hit)"
+                 if not check_csp_pixel(served_csp) else "the _headers policy blocks the Meta Pixel or the OpenAI pixel")
                  + "; fixtures OK")
     # Ask OmniFit: knowledge.js in step with knowledge.md, widget assets built
     # from site/, the loader on every page, robots.txt as written above.
@@ -1289,7 +1368,7 @@ def check():
     notes.append(f"trailing slash: {n_pages} pages are public/index.html or public/<slug>.html, "
                  f"no nested index.html; fixtures OK")
     notes.append(f"tracking: {len(tracked)} files scanned for {len(TRACKING_BANNED)} retired strings, "
-                 f"the Meta noscript image and user data on fbq('init'); "
+                 f"the Meta noscript image, user data on fbq('init') and anything but pixelId on oaiq('init'); "
                  f"{', '.join(TRACKING_ONCE)} once on each of {n_pages} pages; fixtures OK")
     # Keyword ownership (CANON KEYWORD OWNERSHIP): a GUIDELINE since Nov 27
     # 2026 (owner decision). Every finding is a WARNING: nothing below is

@@ -135,12 +135,13 @@ rule; this is the operating note.
 | Google Analytics 4 | Measurement ID `G-0K6VLEC2VJ`, loaded as gtag.js |
 | Microsoft Clarity | project `yzawpvwvdf` |
 | Meta Pixel | pixel `3596878003826620`, Meta's standard base code (`fbevents.js`), added Nov 25, 2026. No noscript image, no advanced matching, autoConfig off |
-| Single source | `pages/headers/site-header.html` loads all three; `site/site.js` sends every event |
+| OpenAI Measurement Pixel (the ChatGPT ads pixel) | pixel `Y3q2it2mfwmfPiZcYq7s8x`, OpenAI's base code (`oaiq.min.js` from `bzrcdn.openai.com`), added Dec 3, 2026. Init carries the pixel ID only: no `user` object (advanced matching), no `debug` flag |
+| Single source | `pages/headers/site-header.html` loads all four; `site/site.js` sends every event |
 | Loads on | `www.omnifittraining.com` and `omnifittraining.com` only (`location.hostname`) |
-| Anywhere else | `*.pages.dev` previews, localhost: nothing loads, `window.gtag` and `window.fbq` are undefined, and each event is one console line `[omnifit-track] <event> <json params>` |
-| Clarity and Meta Pixel exclusion | neither loads on `/fit-check` (GA4 still does) |
+| Anywhere else | `*.pages.dev` previews, localhost: nothing loads, `window.gtag`, `window.fbq` and `window.oaiq` are undefined, and each event is one console line `[omnifit-track] <event> <json params>` |
+| Clarity, Meta Pixel and OpenAI pixel exclusion | none of the three loads on `/fit-check` (GA4 still does) |
 | HubSpot | untouched: the deferred tracking loader (portal 244441037) on every page, the form embed on `/contactform` and `/personal-trainer-4s-ranch` |
-| Retired | GTM `GTM-5P4CKPT2` and its noscript iframe, Clarity `ulpgsrkd98`, the page-level `cta_click` / `lead_form_submit` scripts on `/personal-trainer-4s-ranch`. `build.py --check` fails if any of `GTM-5P4CKPT2`, `ulpgsrkd98`, `AW-16616873404`, `G-QTG1ZLR0NQ` or `dataLayer.push` appears anywhere in `public/`, or if any of the three live IDs appears more than once on a page |
+| Retired | GTM `GTM-5P4CKPT2` and its noscript iframe, Clarity `ulpgsrkd98`, the page-level `cta_click` / `lead_form_submit` scripts on `/personal-trainer-4s-ranch`. `build.py --check` fails if any of `GTM-5P4CKPT2`, `ulpgsrkd98`, `AW-16616873404`, `G-QTG1ZLR0NQ` or `dataLayer.push` appears anywhere in `public/`, or if any of the four live IDs appears more than once on a page |
 
 Events (`gtag('event', name, params)` when gtag exists, else the console line;
 all sent from `site/site.js` by delegated listeners, no page carries a
@@ -187,12 +188,39 @@ of its own, and there is no noscript image. Meta's script downloads after
 the page's load event, like gtag.js, so it does not slow the first draw; a
 visitor who leaves before the page has finished loading sends no PageView.
 
+**OpenAI Measurement Pixel, the ChatGPT ads pixel (Dec 3, 2026).** Two things
+reach OpenAI, from every page on the production hostnames except `/fit-check`:
+
+| OpenAI event | When | Data | Sent by |
+|---|---|---|---|
+| `page_viewed` | every page load | `type: "contents"` (the field OpenAI's event shape requires) and nothing else: no page name, no id | the loader in `pages/headers/site-header.html` |
+| `appointment_scheduled` | a booking is completed in an inline Calendly embed (the same moment as `booking_completed` and Meta's `Schedule`), once per page load | `type: "customer_action"` and nothing else: no amount | `site/site.js`, through `oai()`, only when `window.oaiq` exists |
+
+No click, phone, email, form, Fit Check, rates or assistant event is sent to
+OpenAI, and none of the founders page's three Meta click events.
+`oaiq('init')` carries the pixel ID only. The snippet the owner pasted from
+Ads Manager had `debug: true`; that flag logs the pixel's activity to the
+console of every visitor's browser and is meant for testing (OpenAI's own
+note: keep it "while testing"), so the live site leaves it out, and
+`build.py --check` fails if `debug` or a `user` object (manual advanced
+matching: hashed email, phone, name) ever appears on the init. `oai()` checks
+`typeof window.oaiq === 'function'` and swallows any error, so a booking is
+reported to GA4 and Meta whether or not OpenAI's script loaded. That script
+downloads after the page's load event, like gtag.js and Meta's; the queue
+function holds `init` and `page_viewed` until then. When it runs it sets two
+first-party cookies, `__oppref` (the ad click reference OpenAI adds to the
+landing URL, 30 days) and `__obref` (a random browser reference, 365 days),
+and it fetches the pixel's settings from `bzrcdn.openai.com`, which is where
+it reads the Automatic Advanced Matching switch (manual step 6g).
+
 **Completed bookings: two cases.**
 
 1. *Inline embed* (today `/in-home-stretching-founders` only). The site
-   sends `booking_completed` to GA4 and `Schedule` to Meta. This is the
+   sends `booking_completed` to GA4, `Schedule` to Meta and
+   `appointment_scheduled` to OpenAI. This is the
    completed booking the Meta ad test reads: in Ads Manager, the campaign's
-   conversion event is **Schedule** on pixel `3596878003826620`.
+   conversion event is **Schedule** on pixel `3596878003826620`. For
+   ChatGPT ads it is **appointment_scheduled** on the OpenAI pixel.
 2. *Click-through* (every link to calendly.com: the consultation, the FST
    First Visit, the founders embed's fallback link). The visitor books on
    calendly.com, the site receives nothing, and neither event is sent.
@@ -202,7 +230,9 @@ visitor who leaves before the page has finished loading sends no PageView.
    configured in GA4 for `calendly.com` (Admin > Data streams > the web
    stream > Configure tag settings > Configure your domains) so a visitor
    who clicks through and books stays one session. Both are GA4 / Calendly
-   settings, not repo code; see the manual steps. Meta sees none of them.
+   settings, not repo code; see the manual steps. Meta and OpenAI see none
+   of them: a ChatGPT ad reports a booking only when the visitor books in
+   an inline embed.
 
 The founders landing page (`/in-home-stretching-founders`) embeds Calendly
 inline, so its buttons never link to calendly.com and send
@@ -235,7 +265,14 @@ once, and the founders page's three Meta click events on their elements
 (and nothing to Meta, and no error, with the pixel absent). The local server sends the Content-Security-Policy from `public/_headers`,
 so a request the policy blocked would fail the run. Details in
 `tools/README.md`; the results table is in `archive/REPORT-through-2026-11-26.md`
-(Meta Pixel run).
+(Meta Pixel run). Since Dec 3, 2026 the test treats the OpenAI pixel the same
+way: `oaiq.min.js` is stubbed, `bzrcdn.openai.com` and `bzr.openai.com` are
+intercepted so no hit reaches OpenAI, and it asserts one `page_viewed` per
+page load with the pixel ID and its type only, the pixel absent on
+`/fit-check` and on every non-production host, `appointment_scheduled`
+exactly once for a simulated booking, nothing else sent to OpenAI from any
+click or form, and the booking still reported to GA4 and Meta when OpenAI's
+script is blocked.
 
 ## Cloudflare Pages settings
 
@@ -277,7 +314,8 @@ object-src 'none'; upgrade-insecure-requests`, no script allowlist, so GA4,
 Clarity, the Meta Pixel, HubSpot, Calendly and the inline page scripts are
 unaffected; `build.py --check` fails if a `script-src`, `img-src`,
 `connect-src` or `default-src` is ever added without the pixel's two hosts,
-`connect.facebook.net` and `www.facebook.com`) and
+`connect.facebook.net` and `www.facebook.com`, and the OpenAI pixel's two,
+`bzrcdn.openai.com` and `bzr.openai.com`) and
 `Permissions-Policy: camera=(), microphone=(), geolocation=()`. After a
 deploy, check them with `curl -sI https://www.omnifittraining.com/ | grep -i
 -e content-security -e x-frame -e nosniff`. `build.py --check` verifies all of it.
@@ -439,7 +477,7 @@ The old `?key=` address no longer works: it shows the form instead.
    The seven client transformation photos were already moved: re-branded
    (old knot logo removed, header logo added; clients untouched) and served
    from `/assets/img/`.
-6. **Analytics (GA4 / Clarity / Meta Pixel, human-side settings).** The tags themselves
+6. **Analytics (GA4 / Clarity / Meta Pixel / OpenAI pixel, human-side settings).** The tags themselves
    are in the repo (see "Measurement"); these are the settings around them:
    (a) GA4 cross-domain: Admin > Data streams > the web stream > Configure
    tag settings > Configure your domains > add `calendly.com`. (b) Calendly >
@@ -471,6 +509,22 @@ The old `?key=` address no longer works: it shows the form instead.
    `https://www.omnifittraining.com/in-home-stretching-founders`, and after
    the first real booking that `Schedule` arrives once; then choose
    `Schedule` as the ad set's conversion event.
+   (g) OpenAI Measurement Pixel `Y3q2it2mfwmfPiZcYq7s8x` (the ChatGPT ads
+   pixel, added Dec 3, 2026), in OpenAI Ads Manager > Tools > Conversions >
+   Data Source > the pixel > Edit pixel: keep **Automatic Advanced Matching
+   OFF**. That switch lives in OpenAI's Ads Manager, not in the repo, and
+   OpenAI turns it ON by default for a new pixel: it was ON for this one on
+   Dec 3, 2026 (the pixel's public settings file,
+   `https://bzrcdn.openai.com/pixel-config/v1/<pixel ID>.json`, read
+   `{"automatic_advanced_matching_enabled":true}`). While it is on, OpenAI's
+   script detects what visitors type into forms on the site (email, phone,
+   name) and sends it hashed with the pixel's events; the site's code sends
+   no personal data only while it stays off, and nothing in the repo can
+   turn it off or see it. After deploy, confirm in Ads Manager > Tools >
+   Conversions > the data source > Test that `page_viewed` arrives from
+   `https://www.omnifittraining.com/`, and after the first real booking in
+   the founders page's embed that `appointment_scheduled` arrives once; then
+   choose `appointment_scheduled` as the campaign's conversion event.
    **Still not in the repo:** any
    Jotform or Trainerize embed (no iframe or script for either exists in any
    page; Trainerize appears only as text). HubSpot is preserved exactly:

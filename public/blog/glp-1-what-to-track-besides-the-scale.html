@@ -18,7 +18,8 @@ OmniFit | Site-wide Header Injection · Sept 2026 (entity block Oct 17 2026:
   Person gains alternateName "Coach Nemezio" + affiliation; Organization
   "slogan" = CANON's POSITIONING LINE, verbatim, Outcome Claims Amendment run)
 - Measurement: GA4 gtag.js + Microsoft Clarity + the Meta Pixel (Nov 25
-  2026), production hostnames only (CANON MEASUREMENT); HubSpot deferred as
+  2026) + the OpenAI Measurement Pixel for ChatGPT ads (Dec 3 2026),
+  production hostnames only (CANON MEASUREMENT); HubSpot deferred as
   before. No Google Tag Manager.
 - Geo meta
 - Schema (JSON-LD): single site-wide entity definition.
@@ -29,11 +30,12 @@ OmniFit | Site-wide Header Injection · Sept 2026 (entity block Oct 17 2026:
 
 <!-- Measurement (CANON MEASUREMENT; DEPLOY.md "Measurement"). The ONE source
      of tracking for every page: Google Analytics 4 (gtag.js), Microsoft
-     Clarity and the Meta Pixel load only when the hostname is
+     Clarity, the Meta Pixel and the OpenAI Measurement Pixel (ChatGPT ads)
+     load only when the hostname is
      www.omnifittraining.com or omnifittraining.com. On any other host
      (*.pages.dev previews, localhost) none of them loads and site/site.js
-     logs each event to the console instead. Clarity and the Meta Pixel never
-     load on /fit-check. Test-only override, honoured on
+     logs each event to the console instead. Clarity, the Meta Pixel and the
+     OpenAI pixel never load on /fit-check. Test-only override, honoured on
      localhost / 127.0.0.1 only: ?omnifit-track=prod forces the production
      branch (tools/tracktest.js). No Google Tag Manager. HubSpot is deferred
      exactly as before. Each ID appears once on the page by design
@@ -44,6 +46,7 @@ OmniFit | Site-wide Header Injection · Sept 2026 (entity block Oct 17 2026:
   var GA4 = 'G-0K6VLEC2VJ';
   var CLARITY = 'yzawpvwvdf';
   var META = '3596878003826620';
+  var OPENAI = 'Y3q2it2mfwmfPiZcYq7s8x';
   var host = location.hostname;
   var prod = (host === 'www.omnifittraining.com' || host === 'omnifittraining.com');
   if (!prod && (host === 'localhost' || host === '127.0.0.1') &&
@@ -68,6 +71,9 @@ OmniFit | Site-wide Header Injection · Sept 2026 (entity block Oct 17 2026:
        gtag.js itself loads after the page's load event, when the browser is idle.
      - Meta Pixel (Nov 25 2026): the same as GA4. fbq() and its PageView are
        queued at once; Meta's script loads after the page's load event.
+     - OpenAI Measurement Pixel (Dec 3 2026): the same again. oaiq(), its init
+       and its page_viewed are queued at once; OpenAI's script loads after
+       the page's load event.
      - Clarity + HubSpot: load on the visitor's first scroll, tap, click or key,
        or 5 seconds after the load event, whichever comes first. */
   function afterLoad(fn){
@@ -110,8 +116,9 @@ OmniFit | Site-wide Header Injection · Sept 2026 (entity block Oct 17 2026:
        NO PERSONAL DATA: init carries the pixel ID and nothing else (no
        advanced matching), and autoConfig is off, so Meta's script sends no
        button text, form details or page metadata of its own. What reaches
-       Meta is PageView on load and Schedule on a completed inline Calendly
-       booking (site.js), nothing else. Automatic advanced matching is a
+       Meta is PageView on load, Schedule on a completed inline Calendly
+       booking and, from /in-home-stretching-founders only, three click
+       events (all in site.js), nothing else. Automatic advanced matching is a
        switch in Meta Events Manager and must stay OFF there (DEPLOY.md
        "Measurement"). */
     (function (f, n) {
@@ -126,6 +133,32 @@ OmniFit | Site-wide Header Injection · Sept 2026 (entity block Oct 17 2026:
     window.fbq('init', META);
     window.fbq('track', 'PageView');
     afterLoad(function () { loadScript('https://connect.facebook.net/en_US/fbevents.js'); });
+  }
+
+  if (prod && !fitCheck) {
+    /* OpenAI Measurement Pixel, the ChatGPT ads pixel (owner, Dec 3 2026):
+       OpenAI's base code. The queue function is OpenAI's, unchanged; its
+       script is loaded by afterLoad() like gtag.js and Meta's. oaiq() exists
+       only here: site.js sends OpenAI an event only when it does.
+       NO PERSONAL DATA: init carries the pixel ID and nothing else. No
+       "user" object (that is OpenAI's manual advanced matching: hashed
+       email, phone, name) and no debug flag (the owner's pasted snippet had
+       debug on, which is for testing: it logs the pixel's activity to every
+       visitor's console). What reaches OpenAI is page_viewed on load and
+       appointment_scheduled on a completed inline Calendly booking
+       (site.js), nothing else, and each carries its required "type" and no
+       other field. Automatic advanced matching is a switch in OpenAI Ads
+       Manager, read by OpenAI's script from its own server, and must stay
+       OFF there (DEPLOY.md "Measurement"): no code here can turn it off. */
+    (function (w) {
+      if (w.oaiq) return;
+      var q = function () { q.q.push(arguments); };
+      q.q = [];
+      w.oaiq = q;
+    })(window);
+    window.oaiq('init', { pixelId: OPENAI });
+    window.oaiq('measure', 'page_viewed', { type: 'contents' });
+    afterLoad(function () { loadScript('https://bzrcdn.openai.com/sdk/oaiq.min.js'); });
   }
 
   onEngage(function () {

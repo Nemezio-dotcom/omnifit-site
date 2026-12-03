@@ -345,3 +345,70 @@ Screenshots: `report-assets/2026-11-28-founders-text-link-hero-390.png`, `...-bo
 5. **One comment was left stale on purpose.** The loader comment in `pages/headers/site-header.html` still says that PageView and Schedule are all that reaches Meta. That file is part of every built page; correcting the comment would change every page on the site in a run scoped to one. WRONG IF the owner prefers the comment corrected now; it is a one-sentence edit.
 6. **The text link sends nothing to GA4.** The brief asks for a Meta event only, and CANON's KEY EVENTS list is unchanged. WRONG IF the owner wants a GA4 `text_click` beside `phone_click`.
 7. **Link colour is the page's muted text (70% white), not gold.** Every other link on the page is gold; under a gold button a gold link competes with it, and the brief asks for lighter. The icon is gold and the text is underlined, so it still reads as a link. WRONG IF the owner wants it gold.
+
+# ChatGPT ads pixel run — OpenAI Measurement Pixel on every page but the Fit Check, completed bookings reported (owner request Dec 3, 2026)
+
+The owner is setting up ChatGPT ads and pasted the pixel's snippet from OpenAI Ads Manager (pixel `Y3q2it2mfwmfPiZcYq7s8x`) with the request to put it on the site. Built on branch `claude/chatgpt-ads-pixel`. The owner was asked about Automatic Advanced Matching before anything went live and chose to turn it off in Ads Manager and publish (Dec 3, 2026); merged to main on that approval.
+
+## What changed
+
+| File | Change |
+|---|---|
+| `pages/headers/site-header.html` | The OpenAI pixel beside the Meta Pixel, under the same rule: production hostnames only, never `/fit-check`. OpenAI's queue function unchanged; `oaiq('init', { pixelId })` and `oaiq('measure', 'page_viewed', { type: 'contents' })` queued at once; `oaiq.min.js` loaded after the page's load event, like gtag.js and Meta's script. One stale sentence in the Meta comment corrected (judgment call 7). |
+| `site/site.js` | One guarded helper, `oai()`, and one call: `appointment_scheduled` (`type: 'customer_action'`) at the moment a booking is completed in an inline Calendly embed, beside `booking_completed` and Meta's `Schedule`, inside the same once-per-page-load guard. |
+| `build.py` | The pixel ID in `TRACKING_ONCE`; new problem kind `oaiinit` (anything but `pixelId` on `oaiq('init')`); the CSP check knows OpenAI's two hosts; fixtures for all of it. |
+| `tools/tracktest.js` | `oaiq.min.js` stubbed, both OpenAI hosts intercepted, 20 new assertions and a new section 11 (the script blocked). 103 to 123. |
+| `pages/privacy-policy.html` | The pixel named in the two places the Meta Pixel is named: the partner list and the advertising sentence. Nothing else, and not the "Last updated" date (judgment call 5). |
+| `CANON.md` | MEASUREMENT names the fourth ID and what OpenAI receives; KEY EVENTS and the privacy-policy line brought into step. |
+| `DEPLOY.md`, `tools/README.md` | The measurement table, an OpenAI section, manual step 6g (Automatic Advanced Matching), the CSP sentence and the test description. |
+| `public/` | Rebuilt. 49 pages differ by the header block only, `privacy-policy.html` by the header block and its two phrases, `assets/site.js` by the helper and the call. `404.html`, `sitemap.xml`, `_headers`, `_redirects`, `robots.txt` and `llms.txt` are byte-identical. |
+
+## What reaches OpenAI
+
+| Event | When | Data |
+|---|---|---|
+| `page_viewed` | every page load on the production hostnames, except `/fit-check` | `type: "contents"`, nothing else |
+| `appointment_scheduled` | a booking completed in an inline Calendly embed (today `/in-home-stretching-founders` only), once per page load | `type: "customer_action"`, nothing else |
+
+Nothing else: no click, phone, email, form, Fit Check, rates or assistant event, none of the founders page's Meta click events, nothing from Calendly's message. A booking made on calendly.com after a click-through is invisible to the site, as it is for Meta. OpenAI's script itself adds the page's origin, a timestamp, the ad click reference from the landing URL (cookie `__oppref`, 30 days) and a random browser reference (cookie `__obref`, 365 days); that is its documented behaviour, not site code.
+
+## Automatic Advanced Matching: ON for this pixel, and outside the repo
+
+OpenAI turns Automatic Advanced Matching on by default for a new pixel. Read on Dec 3, 2026 from the pixel's public settings file (`https://bzrcdn.openai.com/pixel-config/v1/<pixel ID>.json`, the file OpenAI's script fetches on every page): `{"automatic_advanced_matching_enabled":true}`. While it is on, OpenAI's script detects what visitors type into forms on the site (email, phone, name) and sends it hashed with the pixel's events. The site has HubSpot forms on `/contactform` and `/personal-trainer-4s-ranch`. That is the opposite of the rule CANON holds the Meta Pixel to ("no personal data, no advanced matching"), and of the privacy policy's "we do not share it for cross-context behavioral advertising". No file in the repo can turn the switch off or detect it: the only control is Ads Manager > Tools > Conversions > Data Source > Edit pixel. This run wrote CANON and DEPLOY 6g for the switch OFF.
+
+## Checks
+
+| Check | Result |
+|---|---|
+| `python3 build.py` | PASSED |
+| `python3 build.py --check` | PASSED. `tracking:` note now lists four IDs once on each of 50 pages; `csp:` note covers both pixels; fixtures OK |
+| `python3 tools/certify.py` | PASSED (compliance 0 · stale canon 0 · structure 0 · not-run 0 · amendment 2a/2g 0) |
+| `tools/tracktest.js` | PASSED, 123 assertions (103 before the run, all still passing) |
+| Baseline before any edit | all four of the above PASSED on `main` at `8ef0869` |
+| Negative: `debug: true` added to the init in built `about.html` | `build.py --check` FAILED, `oaiinit` (4 problems: the finding, and three fixtures that noticed the real output was no longer clean) |
+| Negative: the `appointment_scheduled` line removed from built `assets/site.js` | `tracktest.js --only=10` FAILED on three rows: the event missing, the tally, the once-per-page-load count |
+| Negative: the `/fit-check` exclusion removed from built `fit-check.html` | `tracktest.js --only=1,4` FAILED on three rows: script 1, hit 1, `window.oaiq` a function |
+| After each negative | `public/` restored from a copy; `build.py --check` PASSED |
+| SEARCH SAFETY | no warnings: no title, H1, heading or visible copy changed except the two privacy-policy phrases |
+
+What was not tested: OpenAI's real script. The sandbox cannot reach `bzrcdn.openai.com` from a browser, so the test proves what the site queues and when, against a stand-in. That the real script replays a queue built this way (`window.oaiq.q`, an array of argument lists) was read from its source on Dec 3, 2026, not run. The first real proof is Ads Manager's own test view after the deploy (Needs the owner, 3).
+
+## Needs the owner
+
+1. **Automatic Advanced Matching: the owner chose OFF (Dec 3, 2026).** The switch is his to flip, in OpenAI Ads Manager > Tools > Conversions > Data Source > Edit pixel; it read ON when this run checked. Until it reads OFF, what CANON and the privacy policy say about this pixel is not yet true on pages with a form.
+2. **Merge: approved by the owner, Dec 3, 2026.** Done.
+3. **After the deploy:** Ads Manager > Tools > Conversions > the data source > Test should show `page_viewed` from `https://www.omnifittraining.com/`. Then set `appointment_scheduled` as the campaign's conversion event.
+4. **Which page the ad lands on.** Only a booking made in an inline Calendly embed is reported, and the founders page is the only page with one. An ad that sends people to a page whose button opens calendly.com will show page views and no bookings.
+
+## Judgment calls (each with the condition under which it is wrong)
+
+1. **`debug: true` left out.** The pasted snippet had it. It prints the pixel's activity to the console of every visitor's browser; OpenAI's docs describe it as a testing aid, and Ads Manager's Test view works without it. WRONG IF the owner wants it live while he tests; it is one key, and the `oaiinit` rule would be relaxed for it in the same commit.
+2. **Two events were added to a request that pasted only the base code.** The base code initialises the pixel and sends nothing; OpenAI's pixel has no automatic page view. Without `page_viewed` Ads Manager would show an installed pixel receiving no events, and without `appointment_scheduled` a ChatGPT campaign has no booking to count. Both mirror what Meta receives site-wide (`PageView`, `Schedule`). WRONG IF the owner wanted the snippet alone or a different conversion (for example the click on a calendly.com link as `lead_created`).
+3. **Never on `/fit-check`.** CANON says so for Clarity and the Meta Pixel; an advertising pixel that can read form fields has no place on the page that promises "no answers are saved or sent". WRONG IF the owner wants ChatGPT ads to land on the Fit Check and count its views.
+4. **The script loads after the page's load event**, as Meta's does (the Oct 25 mobile speed rule), not at the top of `<head>` as OpenAI's snippet does. `init` and `page_viewed` are queued at once, so nothing is lost on a page that finishes loading. A visitor who leaves before that sends no page view and the ad click reference is not stored. WRONG IF ad traffic bounces that early in numbers that matter; then the one `loadScript` line moves out of `afterLoad`.
+5. **The privacy policy was edited, minimally.** CANON lists the tools the policy names, and the policy named the Meta Pixel as its one advertising tool. Two phrases now name both. The "Last updated" date and the cross-context sentence are as the owner left them on Nov 25. WRONG IF the owner wants the policy untouched, as on Nov 28; the two phrases revert and CANON's line with them.
+6. **CANON was amended** to record the fourth ID under the same no-personal-data rule the owner set for Meta. The owner confirmed it for this pixel (Needs the owner, 1), so this is his decision now, not a judgment call.
+7. **The stale Meta comment in the loader was corrected.** The Nov 28 run left "PageView and Schedule, nothing else" in place because fixing it would have changed every page in a one-page run. This run changes every page anyway. WRONG IF nothing about Meta should move in this run; it is a comment.
+8. **No GA4 event and no Meta event changed.**
+
+Sources: OpenAI, Measurement Pixel (developers.openai.com/ads/measurement-pixel), Supported Events (developers.openai.com/ads/supported-events), Conversion Tracking (developers.openai.com/ads/conversion-tracking).
