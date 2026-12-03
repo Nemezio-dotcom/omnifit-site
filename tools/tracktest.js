@@ -28,17 +28,34 @@
        picked in the embed, Contact (content_name "Founders text link") on the
        sms: text link; Schedule unchanged beside them; and with the pixel
        absent the same taps send nothing to Meta and raise no error;
+     - the OpenAI Measurement Pixel, the ChatGPT ads pixel (Dec 3 2026): in
+       production mode OpenAI's script is requested once and page_viewed is
+       sent once with the pixel ID and the event's type and nothing else
+       (init carries no user data and no debug flag); neither happens on
+       /fit-check; a completed inline Calendly booking sends
+       appointment_scheduled exactly once per page load, with its type and
+       nothing from the message payload; no click, form, phone or email
+       event and none of the founders click events reaches OpenAI; on a
+       non-production host no request reaches bzrcdn.openai.com or
+       bzr.openai.com at all; and with OpenAI's script blocked (an ad
+       blocker) the booking is still reported to GA4 and Meta and nothing
+       throws;
      - the Content-Security-Policy that public/_headers sets on every page
        stops none of it: the local server sends that policy (see CSP below)
        and every page reports its violations.
 
-   NO HIT REACHES GOOGLE, MICROSOFT OR META. The request for gtag.js is answered
+   NO HIT REACHES GOOGLE, MICROSOFT, META OR OPENAI. The request for gtag.js is answered
    with a stub that forwards each gtag('event', ...) to google-analytics.com/g/collect
    in GA4's own shape (en=<event>, ep.<param>=<value>); the request for Meta's
    fbevents.js is answered with a stub that forwards each fbq('track', ...) to
    www.facebook.com/tr in the pixel's own shape (id=<pixel>, ev=<event>,
    cd[<param>]=<value>, and ud[<field>]=<value> for anything given to init);
-   and every request to google-analytics.com, clarity.ms, facebook.com and the
+   the request for OpenAI's oaiq.min.js is answered with a stub that forwards
+   each oaiq('measure', ...) to bzr.openai.com/v1/sdk/events (pid=<pixel>,
+   ev=<event>, d[<field>]=<value> for the event data, o[<field>] for the
+   options argument, i[<option>] for anything given to init besides pixelId);
+   and every request to google-analytics.com, clarity.ms, facebook.com,
+   bzr.openai.com and the
    HubSpot loaders is intercepted and answered locally. Fonts, images and
    anything else external are blocked.
 
@@ -64,6 +81,8 @@ const PUBLIC = path.join(ROOT, "public");
 const GA4 = "G-0K6VLEC2VJ";
 const CLARITY = "yzawpvwvdf";
 const META = "3596878003826620";
+const OPENAI = "Y3q2it2mfwmfPiZcYq7s8x";
+const OAI_SDK = "https://bzrcdn.openai.com/sdk/oaiq.min.js";
 const PROD_HOST = "www.omnifittraining.com";
 const PREVIEW_HOST = "preview.omnifit-site.example";
 const FLAG = "omnifit-track=prod";
@@ -137,6 +156,41 @@ function fbqStub() {
     f.callMethod = function(){ send(arguments); };
     window.__fbqSet = set;
     var queued = f.queue.splice(0);
+    for (var i = 0; i < queued.length; i++) send(queued[i]);
+  })();`;
+}
+
+/* oaiq.min.js stand-in (OpenAI Measurement Pixel, Dec 3 2026): drains the
+   queue the site-wide header built (window.oaiq.q), replaces the global with
+   a live function and then takes each oaiq() call directly, as OpenAI's
+   script does. init registers the pixel and keeps every option it was given
+   besides pixelId (user data, the debug flag: the site gives none); measure
+   becomes one hit per registered pixel. */
+function oaiqStub() {
+  return `(function(){
+    var f = window.oaiq; if (!f || !f.q) return;
+    var pixels = [];
+    function flat(v){ return (v && typeof v === 'object') ? JSON.stringify(v) : String(v); }
+    function add(q, prefix, o){ Object.keys(o || {}).forEach(function(k){ q.push(prefix + '[' + encodeURIComponent(k) + ']=' + encodeURIComponent(flat(o[k]))); }); }
+    function send(args){
+      var a = Array.prototype.slice.call(args);
+      if (a[0] === 'init') {
+        var o = a[1] || {}, extra = {};
+        Object.keys(o).forEach(function(k){ if (k !== 'pixelId') extra[k] = o[k]; });
+        pixels.push({ id: o.pixelId, extra: extra });
+        return;
+      }
+      if (a[0] !== 'measure') return;
+      pixels.forEach(function(p){
+        var q = ['pid=' + encodeURIComponent(p.id), 'ev=' + encodeURIComponent(a[1])];
+        add(q, 'd', a[2]); add(q, 'o', a[3]); add(q, 'i', p.extra);
+        fetch('https://bzr.openai.com/v1/sdk/events?' + q.join('&'), {method:'POST', mode:'no-cors', keepalive:true}).catch(function(){});
+      });
+    }
+    var live = function(){ send(arguments); };
+    live.q = [];
+    window.oaiq = live;
+    var queued = f.q.splice(0);
     for (var i = 0; i < queued.length; i++) send(queued[i]);
   })();`;
 }
@@ -223,6 +277,16 @@ async function newPage(browser, { viewport } = {}) {
       hits.push({ kind: "meta", url: u.href, event: u.searchParams.get("ev"), id: u.searchParams.get("id"), keys });
       return route.fulfill({ status: 200, contentType: "image/gif", body: "" });
     }
+    if (h === "bzrcdn.openai.com") {
+      hits.push({ kind: "oaiq.js", url: u.href });
+      return route.fulfill({ status: 200, contentType: "text/javascript", body: oaiqStub() });
+    }
+    if (h === "bzr.openai.com") {
+      const keys = [], data = {};
+      u.searchParams.forEach((v, k) => { keys.push(k); const m = k.match(/^d\[(.+)\]$/); if (m) data[m[1]] = v; });
+      hits.push({ kind: "oai", url: u.href, event: u.searchParams.get("ev"), id: u.searchParams.get("pid"), keys, data });
+      return route.fulfill({ status: 204, body: "" });
+    }
     if (h === "www.clarity.ms") {
       hits.push({ kind: "clarity", url: u.href, id: u.pathname.split("/").pop() });
       return route.fulfill({ status: 200, contentType: "text/javascript", body: "" });
@@ -237,6 +301,9 @@ async function newPage(browser, { viewport } = {}) {
   const ga = () => hits.filter((x) => x.kind === "ga").map((x) => ({ event: x.event, params: x.params }));
   // Meta hits as {event, id, keys}: keys is every query parameter the hit carried.
   const meta = () => hits.filter((x) => x.kind === "meta").map((x) => ({ event: x.event, id: x.id, keys: x.keys }));
+  // OpenAI pixel hits as {event, id, keys, data}: keys is every query parameter
+  // the hit carried, data the event data read back from its d[...] keys.
+  const oai = () => hits.filter((x) => x.kind === "oai").map((x) => ({ event: x.event, id: x.id, keys: x.keys, data: x.data }));
   const count = (kind) => hits.filter((x) => x.kind === kind).length;
   const waitFor = async (pred, ms = 4000) => {
     const t0 = Date.now();
@@ -247,7 +314,7 @@ async function newPage(browser, { viewport } = {}) {
     const m = l.match(/^\[omnifit-track\] (\S+) (.*)$/);
     return { event: m[1], params: JSON.parse(m[2]) };
   });
-  return { context, page, hits, logs, other, csp, ga, meta, count, waitFor, parsedLogs };
+  return { context, page, hits, logs, other, csp, ga, meta, oai, count, waitFor, parsedLogs };
 }
 
 /* The completed-booking message as Calendly's embed posts it (the event and
@@ -299,8 +366,10 @@ async function runFitCheck(page, answers) {
     assert("prod host /", "gtag.js requested with the GA4 ID", [GA4], t.hits.filter((x) => x.kind === "gtag.js").map((x) => x.id));
     assert("prod host /", "Clarity tag requested with the project ID", [CLARITY], t.hits.filter((x) => x.kind === "clarity").map((x) => x.id));
     assert("prod host /", "window.gtag is a function", "function", await t.page.evaluate(() => typeof window.gtag));
-    await t.waitFor(() => t.count("meta") > 0);
+    await t.waitFor(() => t.count("meta") > 0 && t.count("oai") > 0);
     await t.page.waitForTimeout(300);
+    assert("prod host /", "OpenAI pixel: oaiq.min.js requested once, from bzrcdn.openai.com", [OAI_SDK], t.hits.filter((x) => x.kind === "oaiq.js").map((x) => x.url));
+    assert("prod host /", "OpenAI pixel: one hit on load, page_viewed, carrying the pixel ID and the event's type and nothing else (no user data or debug flag on init, no page name, no options)", [{ event: "page_viewed", id: OPENAI, keys: ["pid", "ev", "d[type]"], data: { type: "contents" } }], t.oai());
     assert("prod host /", "Meta Pixel: fbevents.js requested once, from connect.facebook.net", ["https://connect.facebook.net/en_US/fbevents.js"], t.hits.filter((x) => x.kind === "fbevents.js").map((x) => x.url));
     assert("prod host /", "Meta Pixel: one hit on load, PageView, carrying the pixel ID and nothing else (no advanced matching, no parameters)", [{ event: "PageView", id: META, keys: ["id", "ev"] }], t.meta());
     assert("prod host /", "Meta Pixel: autoConfig switched off for this pixel before init", ["autoConfig:false:" + META], await t.page.evaluate(() => window.__fbqSet));
@@ -314,6 +383,7 @@ async function runFitCheck(page, answers) {
     assert("prod host /fit-check", "gtag.js requested", 1, f.count("gtag.js"));
     assert("prod host /fit-check", "Clarity NOT requested", 0, f.count("clarity"));
     assert("prod host /fit-check", "Meta Pixel absent: no script, no hit, window.fbq undefined", { script: 0, hit: 0, fbq: "undefined" }, { script: f.count("fbevents.js"), hit: f.count("meta"), fbq: await f.page.evaluate(() => typeof window.fbq) });
+    assert("prod host /fit-check", "OpenAI pixel absent: no script, no hit, window.oaiq undefined", { script: 0, hit: 0, oaiq: "undefined" }, { script: f.count("oaiq.js"), hit: f.count("oai"), oaiq: await f.page.evaluate(() => typeof window.oaiq) });
     await f.context.close();
   });
 
@@ -325,6 +395,8 @@ async function runFitCheck(page, answers) {
     assert("localhost+flag /", "override loads gtag.js and Clarity", { gtag: 1, clarity: 1 }, { gtag: t.count("gtag.js"), clarity: t.count("clarity") });
     await t.waitFor(() => t.count("meta") > 0);
     assert("localhost+flag /", "override loads the Meta Pixel too: one script, one PageView", { script: 1, hits: ["PageView"] }, { script: t.count("fbevents.js"), hits: t.meta().map((x) => x.event) });
+    await t.waitFor(() => t.count("oai") > 0);
+    assert("localhost+flag /", "override loads the OpenAI pixel too: one script, one page_viewed", { script: 1, hits: ["page_viewed"] }, { script: t.count("oaiq.js"), hits: t.oai().map((x) => x.event) });
     await t.page.click("#site-header .site-nav__cta");
     await t.waitFor(() => t.ga().length >= 1);
     assert("localhost+flag /", "nav Calendly click", [{ event: "book_consultation_click", params: { cta_location: "home", cta_label: "Book Your Consultation", cta_position: "nav" } }], t.ga().slice(0, 1));
@@ -349,6 +421,7 @@ async function runFitCheck(page, answers) {
     assert("localhost+flag /", "every hit carries the GA4 ID", [GA4], [...new Set(t.hits.filter((x) => x.kind === "ga").map((x) => x.tid))]);
     assert("localhost+flag /", "no console fallback lines in production mode", 0, t.logs.length);
     assert("localhost+flag /", "Meta Pixel: six site events later, still only the PageView (no click, phone or email event reaches Meta)", ["PageView"], t.meta().map((x) => x.event));
+    assert("localhost+flag /", "OpenAI pixel: six site events later, still only page_viewed (no click, phone or email event reaches OpenAI)", ["page_viewed"], t.oai().map((x) => x.event));
     await t.context.close();
   });
 
@@ -429,6 +502,7 @@ async function runFitCheck(page, answers) {
     assert("localhost+flag /fit-check", "GA4 still loads on /fit-check", 1, t.count("gtag.js"));
     await t.page.waitForTimeout(500);
     assert("localhost+flag /fit-check", "Meta Pixel NOT requested on /fit-check", { script: 0, hit: 0 }, { script: t.count("fbevents.js"), hit: t.count("meta") });
+    assert("localhost+flag /fit-check", "OpenAI pixel NOT requested on /fit-check, window.oaiq undefined", { script: 0, hit: 0, oaiq: "undefined" }, { script: t.count("oaiq.js"), hit: t.count("oai"), oaiq: await t.page.evaluate(() => typeof window.oaiq) });
     await t.page.click("#of-fit #start");
     assert("localhost+flag /fit-check", "nothing sent on Start", [], t.ga());
     await t.page.locator("#of-fit #qbody .opts .opt").nth(2).click();
@@ -453,6 +527,7 @@ async function runFitCheck(page, answers) {
     await runFitCheck(t.page, [0, 0, 0, 0, 0, 0, 0, 0, 0, 3]); // standards refused
     await t.waitFor(() => t.ga().length >= 5);
     assert("localhost+flag /fit-check", "retake: start again, then hold with no setting", [{ event: "fit_check_start", params: {} }, { event: "fit_check_complete", params: { fit_result: "hold" } }], t.ga().slice(3));
+    assert("localhost+flag /fit-check", "a whole Fit Check, a retake and a booking click later: still nothing to OpenAI", { script: 0, hit: 0 }, { script: t.count("oaiq.js"), hit: t.count("oai") });
     await t.context.close();
   });
 
@@ -479,6 +554,9 @@ async function runFitCheck(page, answers) {
     await t.page.evaluate(() => window.postMessage({ type: "hsFormCallback", eventName: "onFormSubmitted", id: "x" }, "*"));
     await t.waitFor(() => t.ga().length >= 1);
     assert("localhost+flag /contactform", "HubSpot onFormSubmitted -> generate_lead", [{ event: "generate_lead", params: { form_location: "contactform" } }], t.ga());
+    await t.waitFor(() => t.count("oai") > 0);
+    await t.page.waitForTimeout(300);
+    assert("localhost+flag /contactform", "the form submission sends nothing to OpenAI: page_viewed only, pixel ID and type only", [{ event: "page_viewed", id: OPENAI, keys: ["pid", "ev", "d[type]"], data: { type: "contents" } }], t.oai());
     await t.context.close();
   });
 
@@ -505,11 +583,13 @@ async function runFitCheck(page, answers) {
     assert("localhost no flag /", "window.gtag undefined", "undefined", await t.page.evaluate(() => typeof window.gtag));
     await t.page.waitForTimeout(500);
     assert("localhost no flag /", "Meta Pixel: no request to connect.facebook.net or facebook.com, window.fbq undefined", { script: 0, hit: 0, fbq: "undefined" }, { script: t.count("fbevents.js"), hit: t.count("meta"), fbq: await t.page.evaluate(() => typeof window.fbq) });
+    assert("localhost no flag /", "OpenAI pixel: no request to bzrcdn.openai.com or bzr.openai.com, window.oaiq undefined", { script: 0, hit: 0, oaiq: "undefined" }, { script: t.count("oaiq.js"), hit: t.count("oai"), oaiq: await t.page.evaluate(() => typeof window.oaiq) });
     await t.page.click("#site-header .site-nav__cta");
     await t.page.click("footer a[href^='tel:']");
     await t.waitFor(() => t.logs.length >= 2);
     assert("localhost no flag /", "console line per event", ["[omnifit-track] book_consultation_click {\"cta_location\":\"home\",\"cta_label\":\"Book Your Consultation\",\"cta_position\":\"nav\"}", "[omnifit-track] phone_click {\"cta_location\":\"home\"}"], t.logs);
     assert("localhost no flag /", "still no request to either service, or to Meta, after events", 0, t.count("ga") + t.count("clarity") + t.count("fbevents.js") + t.count("meta"));
+    assert("localhost no flag /", "nor to OpenAI, and no openai.com host among the blocked requests", { requests: 0, hosts: [] }, { requests: t.count("oaiq.js") + t.count("oai"), hosts: [...t.other].filter((h) => /openai/.test(h)) });
     await t.context.close();
     const r = await newPage(browser);
     await r.page.goto(`${L}/training-rates-san-diego`);
@@ -537,6 +617,7 @@ async function runFitCheck(page, answers) {
     assert("preview host + flag /", "flag ignored off localhost: nothing loads", { gtag: 0, clarity: 0, gtagType: "undefined" }, { gtag: t.count("gtag.js"), clarity: t.count("clarity"), gtagType: await t.page.evaluate(() => typeof window.gtag) });
     await t.page.waitForTimeout(500);
     assert("preview host + flag /", "flag ignored off localhost: no Meta Pixel either", { script: 0, hit: 0, fbq: "undefined" }, { script: t.count("fbevents.js"), hit: t.count("meta"), fbq: await t.page.evaluate(() => typeof window.fbq) });
+    assert("preview host + flag /", "flag ignored off localhost: no OpenAI pixel either", { script: 0, hit: 0, oaiq: "undefined" }, { script: t.count("oaiq.js"), hit: t.count("oai"), oaiq: await t.page.evaluate(() => typeof window.oaiq) });
     await t.context.close();
     const u = await newPage(browser);
     await u.page.goto(`${base("127.0.0.1")}/?${FLAG}`);
@@ -576,6 +657,10 @@ async function runFitCheck(page, answers) {
     await t.waitFor(() => t.count("meta") > 0);
     await t.page.waitForTimeout(300);
     assert(AREA, "Meta Pixel on the landing page before any tap: one PageView, pixel ID only", [{ event: "PageView", id: META, keys: ["id", "ev"] }], t.meta());
+    const PAGE_VIEWED = { event: "page_viewed", id: OPENAI, keys: ["pid", "ev", "d[type]"], data: { type: "contents" } };
+    const APPOINTMENT = { event: "appointment_scheduled", id: OPENAI, keys: ["pid", "ev", "d[type]"], data: { type: "customer_action" } };
+    await t.waitFor(() => t.count("oai") > 0);
+    assert(AREA, "OpenAI pixel on the landing page before any tap: one page_viewed, pixel ID and type only", [PAGE_VIEWED], t.oai());
     await t.page.click("#fh-hero a.fh-btn");
     await t.waitFor(() => named("booking_cta_click").length >= 1 && metaNamed("InitiateCheckout").length >= 1);
     assert(AREA, "hero button -> Meta InitiateCheckout once, content_name \"Founders First Visit\" and nothing else", [CHECKOUT], metaNamed("InitiateCheckout"));
@@ -615,25 +700,30 @@ async function runFitCheck(page, answers) {
     await t.waitFor(() => metaNamed("Contact").length >= 2);
     await t.page.waitForTimeout(300);
     assert(AREA, "offer box text link -> a second Meta Contact; the text link sends nothing to GA4", { contact: [CONTACT, CONTACT], ga: 0 }, { contact: metaNamed("Contact"), ga: t.count("ga") - gaBefore });
-    // Completed booking: booking_completed to GA4 and Schedule to Meta, once.
+    // Completed booking: booking_completed to GA4, Schedule to Meta and
+    // appointment_scheduled to OpenAI, once each.
     assert(AREA, "no Schedule before a booking is completed", 0, metaNamed("Schedule").length);
+    assert(AREA, "OpenAI pixel: two booking buttons, a day and time, the fallback link and two text links later, still only page_viewed (no founders click event reaches OpenAI)", [PAGE_VIEWED], t.oai());
     await t.page.evaluate((p) => window.postMessage({ event: "calendly.event_scheduled", payload: p }, "*"), SCHEDULED_PAYLOAD);
     await t.page.waitForTimeout(300);
     assert(AREA, "calendly.event_scheduled from any other origin sends nothing, to GA4 or to Meta", { ga: 0, schedule: 0 }, { ga: named("booking_completed").length, schedule: metaNamed("Schedule").length });
+    assert(AREA, "nor to OpenAI", 0, t.oai().filter((x) => x.event === "appointment_scheduled").length);
     await t.page.evaluate(() => { const f = document.createElement("iframe"); f.src = "https://calendly.com/tracktest-scheduled"; document.body.appendChild(f); });
-    await t.waitFor(() => named("booking_completed").length >= 1 && metaNamed("Schedule").length >= 1);
+    await t.waitFor(() => named("booking_completed").length >= 1 && metaNamed("Schedule").length >= 1 && t.oai().length >= 2);
     await t.page.waitForTimeout(400);
     assert(AREA, "calendly.event_scheduled from calendly.com, posted twice -> booking_completed exactly once, cta_location only", [{ event: "booking_completed", params: { cta_location: SLUG } }], named("booking_completed"));
     assert(AREA, "the same booking -> Meta Schedule exactly once, pixel ID only, no parameters", [{ event: "Schedule", id: META, keys: ["id", "ev"] }], t.meta().filter((x) => x.event === "Schedule"));
+    assert(AREA, "the same booking -> OpenAI appointment_scheduled exactly once, pixel ID and type customer_action only (no amount, no options)", [APPOINTMENT], t.oai().filter((x) => x.event === "appointment_scheduled"));
     await t.page.evaluate(() => { const f = document.createElement("iframe"); f.src = "https://calendly.com/tracktest-scheduled?again"; document.body.appendChild(f); });
     await t.page.waitForTimeout(500);
-    assert(AREA, "a second embed reporting a booking in the same page load adds nothing (once per page load)", { ga: 1, schedule: 1 }, { ga: named("booking_completed").length, schedule: metaNamed("Schedule").length });
+    assert(AREA, "a second embed reporting a booking in the same page load adds nothing (once per page load)", { ga: 1, schedule: 1, appointment: 1 }, { ga: named("booking_completed").length, schedule: metaNamed("Schedule").length, appointment: t.oai().filter((x) => x.event === "appointment_scheduled").length });
     assert(AREA, "everything this page load sent to Meta, by event", { CalendlyTimeSelected: 1, Contact: 2, InitiateCheckout: 2, PageView: 1, Schedule: 1 }, t.meta().map((x) => x.event).sort().reduce((o, e) => { o[e] = (o[e] || 0) + 1; return o; }, {}));
-    const sent = t.hits.filter((x) => x.kind === "ga" || x.kind === "meta").map((x) => decodeURIComponent(x.url)).join("\n");
-    assert(AREA, "nothing from the message payload (name, email, price, Calendly URIs) is in any GA4 or Meta request", [], SCHEDULED_SECRETS.filter((v) => sent.includes(v)));
+    assert(AREA, "everything this page load sent to OpenAI, in order", [PAGE_VIEWED, APPOINTMENT], t.oai());
+    const sent = t.hits.filter((x) => x.kind === "ga" || x.kind === "meta" || x.kind === "oai").map((x) => decodeURIComponent(x.url)).join("\n");
+    assert(AREA, "nothing from the message payload (name, email, price, Calendly URIs) is in any GA4, Meta or OpenAI request", [], SCHEDULED_SECRETS.filter((v) => sent.includes(v)));
     assert(AREA, "booking_time_selected is unchanged by the booking messages", 1, named("booking_time_selected").length);
     assert(AREA, "the _headers Content-Security-Policy stopped nothing on the landing page", [], t.csp);
-    assert(AREA, "no page-level tracking script on the landing page", 0, await t.page.evaluate(() => [...document.querySelectorAll("main script")].filter((s) => /gtag\(|dataLayer|booking_|fbq/.test(s.textContent)).length));
+    assert(AREA, "no page-level tracking script on the landing page", 0, await t.page.evaluate(() => [...document.querySelectorAll("main script")].filter((s) => /gtag\(|dataLayer|booking_|fbq|oaiq/.test(s.textContent)).length));
     assert(AREA, "the sticky booking bar is phones only: not displayed at this width", "none", await t.page.evaluate(() => getComputedStyle(document.querySelector(".fh-sticky")).display));
     await t.context.close();
     const c = await newPage(browser, { viewport: { width: 390, height: 844 } });
@@ -650,6 +740,7 @@ async function runFitCheck(page, answers) {
     assert(`localhost no flag /${SLUG} (390px)`, "completed booking on a non-production host: one \"[omnifit-track]\" console line, no request to GA4 or to connect.facebook.net / facebook.com, window.fbq undefined", { logged: ["[omnifit-track] booking_completed {\"cta_location\":\"" + SLUG + "\"}"], ga: 0, gtag: 0, script: 0, hit: 0, fbq: "undefined" }, { logged: c.logs.filter((l) => l.includes("booking_completed")), ga: c.count("ga"), gtag: c.count("gtag.js"), script: c.count("fbevents.js"), hit: c.count("meta"), fbq: await c.page.evaluate(() => typeof window.fbq) });
     await c.page.click(".fh-sticky a.fh-btn");
     await c.waitFor(() => c.logs.filter((l) => l.includes("booking_cta_click")).length >= 2);
+    assert(`localhost no flag /${SLUG} (390px)`, "the same booking on a non-production host: no request to bzrcdn.openai.com or bzr.openai.com, window.oaiq undefined", { script: 0, hit: 0, oaiq: "undefined" }, { script: c.count("oaiq.js"), hit: c.count("oai"), oaiq: await c.page.evaluate(() => typeof window.oaiq) });
     assert(`localhost no flag /${SLUG} (390px)`, "sticky bar button (768px and under) -> booking_cta_click, sticky", "[omnifit-track] booking_cta_click {\"cta_location\":\"" + SLUG + "\",\"cta_label\":\"Book Your First Visit\",\"cta_position\":\"sticky\"}", c.logs.filter((l) => l.includes("booking_cta_click"))[1]);
     // Pixel absent (as when a blocker removes it): the same taps still work.
     await c.page.click("#fh-hero .fh-text a");
@@ -678,6 +769,29 @@ async function runFitCheck(page, answers) {
     }));
     assert(`${AREA} (390px)`, "the site's listeners never cancel the text link's own action (tracking cannot block the tap)", true, held);
     await m.context.close();
+  });
+
+  // ---- 11. OpenAI's script blocked (an ad blocker): the booking is still reported elsewhere
+  await section("11. OpenAI's script blocked (an ad blocker): the booking is still reported elsewhere", async () => {
+    const SLUG = "in-home-stretching-founders";
+    const AREA = `localhost+flag /${SLUG}, oaiq.min.js blocked`;
+    const t = await newPage(browser);
+    const errors = [];
+    t.page.on("pageerror", (e) => errors.push(String(e)));
+    let blocked = 0;
+    // Registered after newPage's catch-all, so it takes this host first.
+    await t.page.route("https://bzrcdn.openai.com/**", (route) => { blocked++; return route.abort(); });
+    await t.page.route("https://calendly.com/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: SCHEDULED_FRAME }));
+    await t.page.goto(`${L}/${SLUG}?${FLAG}`);
+    await t.waitFor(() => blocked > 0 && t.count("meta") > 0);
+    await t.page.click("#fh-hero a.fh-btn");
+    await t.page.evaluate(() => { const f = document.createElement("iframe"); f.src = "https://calendly.com/tracktest-scheduled"; document.body.appendChild(f); });
+    await t.waitFor(() => t.ga().some((e) => e.event === "booking_completed") && t.meta().some((x) => x.event === "Schedule"));
+    await t.page.waitForTimeout(400);
+    assert(AREA, "the script was requested and blocked; the queue function is still there", { blocked: 1, oaiq: "function" }, { blocked, oaiq: await t.page.evaluate(() => typeof window.oaiq) });
+    assert(AREA, "the booking still reaches GA4 and Meta, once each", { ga: 1, schedule: 1 }, { ga: t.ga().filter((e) => e.event === "booking_completed").length, schedule: t.meta().filter((x) => x.event === "Schedule").length });
+    assert(AREA, "nothing reaches OpenAI and nothing throws", { hit: 0, errors: [] }, { hit: t.count("oai"), errors });
+    await t.context.close();
   });
 
   await browser.close();

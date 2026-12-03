@@ -712,12 +712,17 @@ actually ships. CANON MEASUREMENT is the rule.
   `pages/headers/site-header.html` holds the data layer in a local
   (`dl.push(arguments)`): it is Google's snippet, spelled so the ban can be
   absolute.
-- **At most once per built page:** `G-0K6VLEC2VJ`, `yzawpvwvdf` and, since
-  Nov 25, 2026, the Meta Pixel ID `3596878003826620`. A second
+- **At most once per built page:** `G-0K6VLEC2VJ`, `yzawpvwvdf`, since
+  Nov 25, 2026, the Meta Pixel ID `3596878003826620` and, since Dec 3, 2026,
+  the OpenAI Measurement Pixel ID `Y3q2it2mfwmfPiZcYq7s8x`. A second
   occurrence means a page or header grew its own copy of the loader.
 - **Meta Pixel shapes, banned anywhere in `public/`** (Nov 25, 2026; see
   "Meta Pixel run" below): the noscript image beacon (`facebook.com/tr`) and
   a third argument on `fbq('init', ...)` (advanced matching).
+- **OpenAI pixel shape, banned anywhere in `public/`** (Dec 3, 2026; see
+  "ChatGPT ads pixel run" below): any key besides `pixelId` on
+  `oaiq('init', {...})`, at any depth (`user` is manual advanced matching,
+  `debug` logs to every visitor's console).
 - **Fixtures first**, on mutated copies of the real `public/` text: each banned
   string appended to a page and to `assets/site.js` must raise exactly
   `banned`; a second copy of each live ID appended to a page must raise exactly
@@ -742,7 +747,8 @@ NODE_PATH="$(npm root -g)" node tools/tracktest.js
 ```
 
 What it proves (46 assertions on Oct 17, 2026; 89 since the Meta Pixel run,
-Nov 26, 2026; 103 since the Founders text link run, Nov 28, 2026, all passing;
+Nov 26, 2026; 103 since the Founders text link run, Nov 28, 2026; 123 since
+the ChatGPT ads pixel run, Dec 3, 2026, all passing;
 the earlier tables are in archive/REPORT-through-2026-11-26.md). Section 10
 also proves the founders landing page's Meta click events: `InitiateCheckout`
 (`content_name` "Founders First Visit") on the hero, founders box and sticky
@@ -1285,3 +1291,62 @@ EVENTS, `booking_completed`); the detail is in DEPLOY.md "Measurement".
 - **Negative-tested on the built output** (each FAILED as listed, then
   `public/` was restored from a copy): see archive/REPORT-through-2026-11-26.md, Meta Pixel run.
 
+
+## ChatGPT ads pixel run (Dec 3 2026)
+
+Owner request, Dec 3 2026: the OpenAI Measurement Pixel (`oaiq`), pixel
+`Y3q2it2mfwmfPiZcYq7s8x`. CANON: SITE FACTS > MEASUREMENT; the detail is in
+DEPLOY.md "Measurement" and manual step 6g.
+
+- **`build.py --check`, `check_tracking`.** `TRACKING_ONCE` gained the pixel
+  ID (`OPENAI_PIXEL`). One new problem kind, read in every text file under
+  `public/`: `oaiinit` (`OAI_INIT_RE`, `oai_init_extras`), any key other
+  than `pixelId` inside the options of `oaiq('init', ...)`, nested objects
+  included. The self-test appends three bad inits (a `user` object, the
+  `debug` flag, both, in either quote style) to a page and to
+  `assets/site.js`, each of which must raise exactly `oaiinit`; an init with
+  the pixel ID only and a `measure` call must raise nothing; and the fixture
+  page must carry `oaiq('init', { pixelId: OPENAI })`. (The first draft of
+  the pattern stopped at a nested `{` and missed the `user` fixture; the
+  self-test caught it, which is what it is for.)
+- **`build.py --check`, the Content-Security-Policy.** `CSP_PIXEL_NEEDS`
+  carries a fourth field, the pixel's name, and four more rows from OpenAI's
+  own CSP table: `script-src-elem` -> `script-src` -> `default-src` must
+  allow `https://bzrcdn.openai.com`; `connect-src` -> `default-src` must
+  allow `https://bzrcdn.openai.com` (per-pixel settings) and
+  `https://bzr.openai.com` (events); `img-src` -> `default-src` must allow
+  `https://bzr.openai.com` (the image fallback). Today's policy names no
+  fetch directive, so all of it is allowed. Fixtures: four policies that
+  must pass and eight that must fail, each with an exact count of problems
+  in all, for the Meta Pixel and for the OpenAI pixel (a policy that names
+  only one pixel's hosts must report exactly the other's).
+- **`tracktest.js`.** The request for `oaiq.min.js` is answered with a stub
+  (`oaiqStub`) that drains `window.oaiq.q`, replaces the global with a live
+  function and forwards each `oaiq('measure', ...)` to
+  `bzr.openai.com/v1/sdk/events` as `pid`, `ev`, `d[field]` for the event
+  data, `o[field]` for the options argument and `i[option]` for anything
+  given to `init` besides `pixelId`; both OpenAI hosts are recorded and
+  answered locally, so no hit reaches OpenAI. `t.oai()` returns each hit as
+  `{event, id, keys, data}`: `["pid","ev","d[type]"]` is the proof that
+  nothing else was sent. 20 new assertions (the run is 123, all PASS):
+  section 1, one script request and one `page_viewed` with the pixel ID and
+  `type: "contents"` only, and on `/fit-check` no script, no hit,
+  `window.oaiq` undefined; section 2, the override loads it and six site
+  events later the only hit is still `page_viewed`; section 4, absent on
+  `/fit-check` under the override, before and after a whole Fit Check;
+  section 6, a HubSpot form submission sends nothing to OpenAI; sections 8
+  and 9, no request to either host and `window.oaiq` undefined on a
+  non-production host, flag or not; section 10, the founders page sends one
+  `page_viewed`, nothing for its buttons, time pick or text links, nothing
+  for a booking message from another origin, `appointment_scheduled`
+  exactly once for a booking posted twice from calendly.com
+  (`type: "customer_action"` only), nothing more for a second embed, and no
+  value from the message payload in any OpenAI request; new section 11,
+  `oaiq.min.js` blocked as an ad blocker would: the queue function stays,
+  the booking still reaches GA4 and Meta once each, nothing reaches OpenAI
+  and nothing throws.
+- **Negative-tested on the built output** (each FAILED as listed, then
+  `public/` was restored from a copy): see REPORT.md, ChatGPT ads pixel run.
+- **What no check here can see:** Automatic Advanced Matching. It is a
+  switch in OpenAI Ads Manager that the real script reads from OpenAI's
+  server; the stub knows nothing of it. DEPLOY.md manual step 6g.

@@ -122,7 +122,18 @@
                             content_name "Founders text link"
    content_name is a fixed label, never anything about the visitor. Every call
    goes through meta(), which does nothing when the pixel is absent or blocked
-   and never throws; no listener here delays or cancels a navigation. */
+   and never throws; no listener here delays or cancels a navigation.
+   OpenAI Measurement Pixel, the ChatGPT ads pixel (owner, Dec 3 2026):
+   window.oaiq exists under the same rule as fbq (production hostnames, never
+   /fit-check). page_viewed is the loader's. Sent from here:
+     appointment_scheduled  beside booking_completed and Meta's Schedule, once
+                            per page load, type "customer_action" and no
+                            other field (any page with an inline Calendly
+                            embed)
+   Nothing else is sent to OpenAI: no click, phone, email, form, Fit Check,
+   rates or assistant event, and none of the founders click events. The call
+   goes through oai(), which does nothing when the pixel is absent or blocked
+   and never throws. */
 (function () {
   function track(name, params) {
     if (typeof window.gtag === 'function') {
@@ -141,6 +152,14 @@
       if (typeof window.fbq !== 'function') return;
       if (params) window.fbq(method, name, params);
       else window.fbq(method, name);
+    } catch (e) {}
+  }
+
+  /* OpenAI Measurement Pixel: one event, the completed booking (below). */
+  function oai(name, data) {
+    try {
+      if (typeof window.oaiq !== 'function') return;
+      window.oaiq('measure', name, data);
     } catch (e) {}
   }
 
@@ -193,6 +212,7 @@
      booking_completed      the booking confirmed inside the embed
                             ("calendly.event_scheduled"), once per page load;
                             the same moment is reported to Meta as Schedule
+                            and to OpenAI as appointment_scheduled
      Only the message's event name is read. Its payload (Calendly's event and
      invitee URIs) is never read or sent, and no name, email or price is. */
   function bookingTarget(a) {
@@ -234,6 +254,7 @@
       booked = true;
       track('booking_completed', { cta_location: slug });
       if (typeof window.fbq === 'function') window.fbq('track', 'Schedule');
+      oai('appointment_scheduled', { type: 'customer_action' });
     }
   });
 
