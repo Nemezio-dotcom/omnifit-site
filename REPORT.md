@@ -348,7 +348,7 @@ Screenshots: `report-assets/2026-11-28-founders-text-link-hero-390.png`, `...-bo
 
 # ChatGPT ads pixel run — OpenAI Measurement Pixel on every page but the Fit Check, completed bookings reported (owner request Dec 3, 2026)
 
-The owner is setting up ChatGPT ads and pasted the pixel's snippet from OpenAI Ads Manager (pixel `Y3q2it2mfwmfPiZcYq7s8x`) with the request to put it on the site. Built on branch `claude/chatgpt-ads-pixel`. Not merged at the time of this commit: the owner's answer on Automatic Advanced Matching (below) comes first.
+The owner is setting up ChatGPT ads and pasted the pixel's snippet from OpenAI Ads Manager (pixel `Y3q2it2mfwmfPiZcYq7s8x`) with the request to put it on the site. Built on branch `claude/chatgpt-ads-pixel`. The owner was asked about Automatic Advanced Matching before anything went live and chose to turn it off in Ads Manager and publish (Dec 3, 2026); merged to main on that approval.
 
 ## What changed
 
@@ -395,8 +395,8 @@ What was not tested: OpenAI's real script. The sandbox cannot reach `bzrcdn.open
 
 ## Needs the owner
 
-1. **Automatic Advanced Matching.** Turn it off in OpenAI Ads Manager (Tools > Conversions > Data Source > Edit pixel), or say that it should stay on, in which case CANON, DEPLOY 6g and the privacy policy's sharing sentence have to change with it.
-2. **Merge.** See the line at the top of this section.
+1. **Automatic Advanced Matching: the owner chose OFF (Dec 3, 2026).** The switch is his to flip, in OpenAI Ads Manager > Tools > Conversions > Data Source > Edit pixel; it read ON when this run checked. Until it reads OFF, what CANON and the privacy policy say about this pixel is not yet true on pages with a form.
+2. **Merge: approved by the owner, Dec 3, 2026.** Done.
 3. **After the deploy:** Ads Manager > Tools > Conversions > the data source > Test should show `page_viewed` from `https://www.omnifittraining.com/`. Then set `appointment_scheduled` as the campaign's conversion event.
 4. **Which page the ad lands on.** Only a booking made in an inline Calendly embed is reported, and the founders page is the only page with one. An ad that sends people to a page whose button opens calendly.com will show page views and no bookings.
 
@@ -407,7 +407,7 @@ What was not tested: OpenAI's real script. The sandbox cannot reach `bzrcdn.open
 3. **Never on `/fit-check`.** CANON says so for Clarity and the Meta Pixel; an advertising pixel that can read form fields has no place on the page that promises "no answers are saved or sent". WRONG IF the owner wants ChatGPT ads to land on the Fit Check and count its views.
 4. **The script loads after the page's load event**, as Meta's does (the Oct 25 mobile speed rule), not at the top of `<head>` as OpenAI's snippet does. `init` and `page_viewed` are queued at once, so nothing is lost on a page that finishes loading. A visitor who leaves before that sends no page view and the ad click reference is not stored. WRONG IF ad traffic bounces that early in numbers that matter; then the one `loadScript` line moves out of `afterLoad`.
 5. **The privacy policy was edited, minimally.** CANON lists the tools the policy names, and the policy named the Meta Pixel as its one advertising tool. Two phrases now name both. The "Last updated" date and the cross-context sentence are as the owner left them on Nov 25. WRONG IF the owner wants the policy untouched, as on Nov 28; the two phrases revert and CANON's line with them.
-6. **CANON was amended** to record the fourth ID under the same no-personal-data rule the owner set for Meta. WRONG IF the owner wants advanced matching for ChatGPT ads (Needs the owner, 1).
+6. **CANON was amended** to record the fourth ID under the same no-personal-data rule the owner set for Meta. The owner confirmed it for this pixel (Needs the owner, 1), so this is his decision now, not a judgment call.
 7. **The stale Meta comment in the loader was corrected.** The Nov 28 run left "PageView and Schedule, nothing else" in place because fixing it would have changed every page in a one-page run. This run changes every page anyway. WRONG IF nothing about Meta should move in this run; it is a comment.
 8. **No GA4 event and no Meta event changed.**
 
