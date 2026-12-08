@@ -356,7 +356,7 @@ Sources: OpenAI, Measurement Pixel (developers.openai.com/ads/measurement-pixel)
 
 # Rancho Santa Fe no-fee run — Rancho Santa Fe joins the in-home no-fee area on every surface (owner, Dec 8, 2026)
 
-The owner sent a screenshot of Ask OmniFit telling a Rancho Santa Fe visitor "it is not one of the neighborhoods with no travel fee. A travel fee applies there", with the instruction: "Fix this. There is no travel fees to rancho Santa fe". The assistant was not inventing anything: `assistant/knowledge.md` named Rancho Santa Fe among the towns where a travel fee applies, because CANON did, and so did the Rancho Santa Fe page. The fact changed, so it changed everywhere it is published. Built on branch `ccr-c42f4bea-wsgtqz`; **not merged**: main is the live site and the merge waits on the owner's word.
+The owner sent a screenshot of Ask OmniFit telling a Rancho Santa Fe visitor "it is not one of the neighborhoods with no travel fee. A travel fee applies there", with the instruction: "Fix this. There is no travel fees to rancho Santa fe". The assistant was not inventing anything: `assistant/knowledge.md` named Rancho Santa Fe among the towns where a travel fee applies, because CANON did, and so did the Rancho Santa Fe page. The fact changed, so it changed everywhere it is published. Built on branch `ccr-c42f4bea-wsgtqz`. The owner was asked before anything went live and approved the merge (Dec 8, 2026); merged to main on that approval.
 
 ## What changed
 
@@ -397,7 +397,7 @@ What was not tested: the live assistant's reply. The model call needs the produc
 
 ## Needs the owner
 
-1. **Merge to main.** Nothing is live until then; the assistant will keep quoting a travel fee for Rancho Santa Fe until the merge.
+1. **Merge: approved by the owner, Dec 8, 2026.** Done. After the deploy, ask the assistant "Rancho Santa Fe" once to see the new answer.
 2. **Fascia Stretch Therapy™ in Rancho Santa Fe: no travel fee either?** The message said there are no travel fees to Rancho Santa Fe, without naming a service, so the FST™ surfaces say it too (judgment call 1). If stretching visits there do carry a fee, say so and the FST™ sentence reverts.
 3. **The Calendly page for the First Visit**, if its description lists the no-fee towns: that text lives in Calendly, outside the repo, and was not changed.
 4. **Still open from Nov 22:** Harmony Grove is no-fee on the FST™ surfaces only. This run did not add it to the training surfaces.
