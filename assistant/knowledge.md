@@ -115,7 +115,7 @@ One session per 4-week cycle: a reassessment on the Bodystat QuadScan 4000 and a
 
 - Fascia Stretch Therapy™ (FST™) is a modality of table-based assisted stretching that is pain-free, fully customizable and improves functionality. It is a service offered by OmniFit Performance and delivered by Nemezio LopezPerez, Fascia Stretch Practitioner – Level 1 (Stretch to Win Institute).
 - It is not medical treatment, not physical therapy and not massage.
-- Offered in-home only, within the in-home service area in North County San Diego. No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Bernardo, 4S Ranch, Poway or Harmony Grove. Elsewhere in our in-home service area a travel fee applies: you are told the amount when you book, and it is collected at the visit.
+- Offered in-home only, within the in-home service area in North County San Diego. No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Santa Fe, Rancho Bernardo, 4S Ranch, Poway or Harmony Grove. Elsewhere in our in-home service area a travel fee applies: you are told the amount when you book, and it is collected at the visit.
 - Open to anyone. No training program and no Performance Assessment is required.
 - First Visit: $150 for 90 minutes. Required for every new FST™ client. It covers a range-of-motion check, the first Fascia Stretch Therapy™ session on the table, and a re-measure at the end.
 - The First Visit is not the Performance Assessment, and its $150 is not credited toward anything.
@@ -133,8 +133,8 @@ One session per 4-week cycle: a reassessment on the Bodystat QuadScan 4000 and a
 ## In-home service area and travel fees
 
 - In-home training covers North County San Diego. Equipment is provided; no home gym is required.
-- No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Bernardo, 4S Ranch or Poway; it's inside our in-home service area.
-- Elsewhere in the in-home service area, including La Jolla, Del Mar, Rancho Santa Fe, Solana Beach, Encinitas and Carlsbad, a travel fee applies, confirmed before you book. The travel fee amount is not published.
+- No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Santa Fe, Rancho Bernardo, 4S Ranch or Poway; it's inside our in-home service area.
+- Elsewhere in the in-home service area, including La Jolla, Del Mar, Solana Beach, Encinitas and Carlsbad, a travel fee applies, confirmed before you book. The travel fee amount is not published.
 - Pacific Beach (PB) is not in the in-home service area. OmniFit does not offer in-home training in Pacific Beach. Pacific Beach clients can train at the studio at Teqneeq in 4S Ranch, or virtually on the Executive Reset.
 - For a neighborhood not listed, availability and any travel fee are confirmed before you book.
 - Outside the in-home area, the virtual Executive Reset is available anywhere in the United States.

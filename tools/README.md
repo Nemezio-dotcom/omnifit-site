@@ -1047,6 +1047,22 @@ phrase, or any other form of "a travel fee applies", on an FST surface. Off an
 FST surface the training phrase is untouched and still required in the
 knowledge file's in-home section (`ASSISTANT_REQUIRED`). Self-tested both ways.
 
+**Rancho Santa Fe is in the no-fee area (owner, Dec 8 2026).** The assistant
+told a Rancho Santa Fe visitor that a travel fee applies, because the
+knowledge file (and CANON, and the territory page) said so. Rancho Santa Fe is
+now in the no-fee list on every surface, training and FST. Three things keep
+the old wording out, all category (b): `RETIRED_LAUNCH_COPY` carries
+"Fairbanks Ranch, Rancho Bernardo, 4S Ranch" (the run of towns every form of
+the old list shares: the training sentence, the FST sentence and the 4S Ranch
+FAQ) and "A travel fee applies in Rancho Santa Fe"; `rsf_travel_fee` fails any
+statement that a travel fee applies in Rancho Santa Fe, including Rancho Santa
+Fe named in an "elsewhere / outside / including ... a travel fee applies"
+clause, on every swept page and every assistant surface; and
+`ASSISTANT_REQUIRED` and `FST_TRAVEL` hold the new lists verbatim. The clause
+test stops at `. ; :`, so the canonical sentence (Rancho Santa Fe, then
+"; elsewhere ... a travel fee applies") and a service-area list in the
+sentence before it pass. Self-tested both ways.
+
 **Canonical sentences are exempt as that exact sentence and nothing looser.**
 `FST_NOT_MEDICAL` ("It is not medical treatment, not physical therapy and not
 massage.") and the owner's FAQ question it answers (`FST_MEDICAL_QUESTION`)
