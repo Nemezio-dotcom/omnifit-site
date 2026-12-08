@@ -1122,6 +1122,40 @@ def _selftest_teqneeq_pt():
     assert kinds('<p>Teqneeq is a members-only functional health facility. We coordinate with Stoke Physical Therapy, an external partner.</p>') == [], "external PT partner flagged"
     assert kinds('<p>An on-site physical therapy clinic is common in big gyms. Teqneeq is in 4S Ranch.</p>') == [], "claim in the sentence BEFORE Teqneeq read as about Teqneeq"
 
+# ─── RANCHO SANTA FE IS IN THE NO-FEE AREA (owner, Dec 8 2026) ──────────
+# CANON IN-HOME NO-FEE AREA. No surface says a travel fee applies in Rancho
+# Santa Fe: not the territory sentence, and not by naming it among the towns
+# "elsewhere" in the service area where a fee applies (the assistant read
+# exactly that line and quoted a travel fee to a Rancho Santa Fe visitor).
+# The clause is cut at ". ; :" so the canonical sentence, which names Rancho
+# Santa Fe BEFORE "; elsewhere ... a travel fee applies", is not a hit.
+_RSF_FEE = re.compile(r'travel fees?\s+(?:applies|apply|is charged|are charged)\s+(?:in|for|to)\s+Rancho Santa Fe'
+                      r'|\b(?:elsewhere|outside|including)\b[^.;:]*\bRancho Santa Fe\b[^.;:]*\btravel fees?\s+(?:applies|apply)\b', re.I)
+
+def rsf_travel_fee(text):
+    t = html.unescape(_flat(text))
+    return list(dict.fromkeys(("travel fee stated for Rancho Santa Fe (CANON: no travel fee there)",
+                               t[max(0, m.start() - 40):m.end() + 60].strip()[:200]) for m in _RSF_FEE.finditer(t)))
+
+def _selftest_rsf_travel_fee():
+    hit = lambda t: bool(rsf_travel_fee(t))
+    assert hit('<p>A travel fee applies in Rancho Santa Fe, confirmed before you book.</p>'), "the old territory sentence passed"
+    assert hit('- Elsewhere in the in-home service area, including La Jolla, Del Mar, Rancho Santa Fe, Solana Beach, '
+               'Encinitas and Carlsbad, a travel fee applies, confirmed before you book.'), "the old knowledge-file line passed"
+    assert hit('<p>Outside it (La Jolla, Rancho Santa Fe, Carlsbad) a travel fee applies.</p>'), "Rancho Santa Fe in an outside-the-area list passed"
+    assert hit('<p>Travel fees apply in <a href="/x">Rancho Santa Fe</a>.</p>'), "plural, tag-split form passed"
+    assert not hit('<p>No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Santa Fe, Rancho Bernardo, 4S Ranch or '
+                   'Poway; elsewhere in our in-home service area a travel fee applies, confirmed before you book.</p>'), "the canonical sentence flagged"
+    assert not hit("<p>No travel fee in Rancho Santa Fe; it's inside our in-home service area.</p>"), "the territory sentence flagged"
+    assert not hit('<p>In-home training is available across our service area, including La Jolla, Del Mar, Rancho Santa Fe, '
+                   'Carmel Valley, and Encinitas. No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Santa Fe, '
+                   'Rancho Bernardo, 4S Ranch or Poway; elsewhere in our in-home service area a travel fee applies, confirmed '
+                   'before you book.</p>'), "the FAQ answer (service-area list, then the canonical sentence) flagged"
+    assert not hit('<p>Travel fees apply in some service locations and are confirmed before booking; Carmel Valley, Santaluz, '
+                   'Fairbanks Ranch, Rancho Santa Fe, Rancho Bernardo, 4S Ranch and Poway have no travel fee.</p>'), "the 4S Ranch FAQ form flagged"
+    assert not hit('- Elsewhere in the in-home service area, including La Jolla, Del Mar, Solana Beach, Encinitas and Carlsbad, '
+                   'a travel fee applies, confirmed before you book.'), "the corrected knowledge-file line flagged"
+
 # ─── COACHING TENURE (CANON BUSINESS AND ENTITY, Oct 18 2026) ───────────
 # Owner fact, final-cleanup run: Nemezio started coaching in 2016, as a hobby
 # before turning professional. Never claim a specific number of professional
@@ -1501,6 +1535,13 @@ RETIRED_LAUNCH_COPY = [
     # survived run 7 on FAQs, partners and the how-it-works step heading.
     # Case-insensitive, so "Paid Consultation" and "paid consultation" fire.
     "paid consultation",
+    # Rancho Santa Fe no-fee run (owner, Dec 8 2026): Rancho Santa Fe joined
+    # the in-home no-fee area. The no-fee list without it (the training, FST
+    # and 4S Ranch forms all carry this run of towns) and its old territory
+    # sentence are stale canon. Any other statement that a travel fee applies
+    # there is rsf_travel_fee's, below.
+    "Fairbanks Ranch, Rancho Bernardo, 4S Ranch",
+    "A travel fee applies in Rancho Santa Fe",
 ]
 
 def retired_launch_copy(text):
@@ -1540,7 +1581,7 @@ def _selftest_retired_copy():
              "enrollment. Private 1:1 coaching inside Teqneeq FHC, a members-only facility in "
              "4S Ranch. 190+ Reviews. nemezio@omnifittraining.com $200 per 4 weeks "
              "https://g.page/r/CcePeMjnbDe9EBM No travel fee in Carmel Valley, Santaluz, "
-             "Fairbanks Ranch, Rancho Bernardo, 4S Ranch or Poway; elsewhere in our in-home "
+             "Fairbanks Ranch, Rancho Santa Fe, Rancho Bernardo, 4S Ranch or Poway; elsewhere in our in-home "
              "service area a travel fee applies, confirmed before you book. No travel fee in "
              "Santaluz; it's inside our in-home service area. A travel fee applies in Del Mar, "
              "confirmed before you book. 5-packs run $180 to $250 per session depending on "
@@ -1866,7 +1907,7 @@ ASSISTANT_REQUIRED = [
     "Executive Reset, tell us in writing and we'll refund the unused portion of your enrollment.",
     "$30 deposit, refunded the same day you attend your consultation",
     "4.98 average across 190+ reviews",
-    "No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Bernardo, 4S Ranch or Poway",
+    "No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Santa Fe, Rancho Bernardo, 4S Ranch or Poway",
     "a travel fee applies, confirmed before you book",
 ]
 # Internal content that must never reach the assistant: tooling, compliance
@@ -1960,9 +2001,10 @@ FST_ATTRIBUTION = "Fascia Stretch Therapy™ and FST™ are trademarks of the St
 # that phrase is wrong on an FST surface and fst_travel fails it there.
 FST_TRAVEL_FEE = "a travel fee applies: you are told the amount when you book, and it is collected at the visit."
 # Harmony Grove joined the no-fee area on Nov 22 2026 (owner); the FST
-# surfaces carry it, the training surfaces still read the six-town list
-# (CANON IN-HOME NO-FEE AREA records the split).
-FST_TRAVEL = ("No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Bernardo, 4S Ranch, "
+# surfaces carry it, the training surfaces do not yet (CANON IN-HOME NO-FEE
+# AREA records the split). Rancho Santa Fe joined on Dec 8 2026 (owner) and
+# is on every surface, training and FST.
+FST_TRAVEL = ("No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Santa Fe, Rancho Bernardo, 4S Ranch, "
               "Poway or Harmony Grove. Elsewhere in our in-home service area " + FST_TRAVEL_FEE)
 # The canonical definition (owner, Nov 21 2026, FST Reach run). OmniFit's own
 # wording, never attributed to a person or to the Stretch to Win Institute.
@@ -3027,14 +3069,16 @@ def run():
         for ln, tgt in reserve_action_to_contactform(src):
             print(f"   {f}:{ln}  [ReserveAction targets /contactform: {tgt} - must be Calendly]"); B+=1
     print(f"   (booking CTA + ReserveAction rule: self-tested both ways, {len(swept)} files swept)")
-    _selftest_positioning(); _selftest_travel_protocol()
+    _selftest_positioning(); _selftest_travel_protocol(); _selftest_rsf_travel_fee()
     for f in swept:
         src = open(f).read()
         for kind, ctx in positioning_line_verbatim(src):
             print(f"   {f}  [{kind}]  …{ctx[:90]}…"); B+=1
         for kind, ctx in travel_protocol_usage(src):
             print(f"   {f}  [{kind}]  …{ctx[:90]}…"); B+=1
-    print(f"   (positioning line + Travel Protocol rules: self-tested both ways, {len(swept)} files swept)")
+        for kind, ctx in rsf_travel_fee(src):
+            print(f"   {f}  [{kind}]  …{ctx[:90]}…"); B+=1
+    print(f"   (positioning line + Travel Protocol + Rancho Santa Fe no-fee rules: self-tested both ways, {len(swept)} files swept)")
     _selftest_ken_muscle()
     for f in ALL:
         for hit, ctx in ken_muscle_claim(open(f).read()):
@@ -3080,7 +3124,7 @@ def run():
             for ctx in fn(t): print(f"   {f}  [{fn.__name__}]  …{ctx[:90]}…"); B+=1
         for term, ln, ctx in retired_launch_copy(t):
             print(f"   {f}:{ln}  [retired launch copy: {term}]  …{ctx[:90]}…"); B+=1
-        for fn in (positioning_line_verbatim, travel_protocol_usage, ken_muscle_claim, teqneeq_onsite_pt, coaching_tenure_claim):
+        for fn in (positioning_line_verbatim, travel_protocol_usage, rsf_travel_fee, ken_muscle_claim, teqneeq_onsite_pt, coaching_tenure_claim):
             for kind, ctx in fn(t): print(f"   {f}  [{kind}]  …{ctx[:90]}…"); B+=1
         for hit, ln, ctx in retired_service_area(t, f):
             print(f"   {f}:{ln}  [retired service area: '{hit}']"); B+=1

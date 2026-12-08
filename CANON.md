@@ -54,18 +54,27 @@ brief, except the founders landing page's layout notes, which are cut to the rul
     Visit is 90 minutes; FST sessions are 60 minutes. 90 minutes is legal
     only for the FST First Visit.
   IN-HOME NO-FEE AREA: Carmel Valley, Santaluz, Fairbanks Ranch, Rancho
-    Bernardo, 4S Ranch, Poway and Harmony Grove (Harmony Grove added by the
-    owner, Nov 22 2026, Founders run). WHERE HARMONY GROVE IS CARRIED SO FAR:
+    Santa Fe, Rancho Bernardo, 4S Ranch, Poway and Harmony Grove (Harmony
+    Grove added by the owner, Nov 22 2026, Founders run; Rancho Santa Fe
+    added by the owner, Dec 8 2026: "There is no travel fees to rancho
+    Santa fe", after the assistant quoted a travel fee to a Rancho Santa Fe
+    visitor). RANCHO SANTA FE IS CARRIED ON EVERY SURFACE, training and FST:
+    it is in the no-fee list wherever that list is published, its territory
+    page reads the no-fee sentence, its card on the in-home page carries the
+    "No travel fee" tag, and no surface says a travel fee applies there
+    (certify.py rsf_travel_fee and two RETIRED_LAUNCH_COPY phrases).
+    WHERE HARMONY GROVE IS CARRIED SO FAR:
     the FST surfaces only, by the owner's scope for that run (the FST page and
     its header, the Rates FST section, the knowledge file's FST section, the
     founders landing page; site/llms.txt names no towns in its FST line). The
-    TRAINING surfaces still read the six-town list (home-4, FAQs, private,
-    couples, fit-check, the 4S Ranch territory FAQ, knowledge.md's in-home
-    section, certify.py ASSISTANT_REQUIRED): a follow-up pass once the owner
+    TRAINING surfaces read the list without Harmony Grove (seven towns since
+    Dec 8 2026: home-4, FAQs, private, couples, fit-check, body-composition,
+    the 4S Ranch territory FAQ, knowledge.md's in-home section, certify.py
+    ASSISTANT_REQUIRED): a follow-up pass once the owner
     confirms Harmony Grove for in-home training, not a stale-canon finding
     until then. Elsewhere in the in-home service area
-    (including La Jolla, Del Mar, Rancho Santa Fe, Solana Beach, Encinitas,
-    Carlsbad) a travel fee applies, confirmed before you book. Never a dollar
+    (including La Jolla, Del Mar, Solana Beach, Encinitas, Carlsbad) a
+    travel fee applies, confirmed before you book. Never a dollar
     figure. Territory pages in the no-fee area: "No travel fee in [Town];
     it's inside our in-home service area." Territory pages outside it: "A
     travel fee applies in [Town], confirmed before you book." The service
@@ -174,18 +183,20 @@ brief, except the founders landing page's layout notes, which are cut to the rul
       work, no "recovery session" naming.
     WHERE: IN-HOME ONLY. The FST page, its header and the Rates FST section
       never mention Teqneeq, a studio, or a studio price for FST. Service
-      area: exactly the IN-HOME NO-FEE AREA above (the seven no-fee towns,
-      Harmony Grove included since Nov 22 2026; elsewhere a travel fee
+      area: exactly the IN-HOME NO-FEE AREA above (the eight no-fee towns,
+      Harmony Grove included since Nov 22 2026 and Rancho Santa Fe since
+      Dec 8 2026; elsewhere a travel fee
       applies; never a dollar figure).
       FST TRAVEL FEE (owner, Nov 21 2026; AMENDS the brief's "exactly
       CANON's existing in-home rule" for the fee wording only): the client
       is told the travel fee at the time of booking and it is collected at
       the visit, not with the booking payment. Verbatim on FST surfaces:
       "No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho
-      Bernardo, 4S Ranch, Poway or Harmony Grove. Elsewhere in our in-home
-      service area a travel fee applies: you are told the amount when you
-      book, and it is collected at the visit." (Harmony Grove added Nov 22
-      2026; before that "4S Ranch or Poway".) Short form: "Outside the no-fee part of our
+      Santa Fe, Rancho Bernardo, 4S Ranch, Poway or Harmony Grove. Elsewhere
+      in our in-home service area a travel fee applies: you are told the
+      amount when you book, and it is collected at the visit." (Harmony
+      Grove added Nov 22 2026; before that "4S Ranch or Poway". Rancho Santa
+      Fe added Dec 8 2026.) Short form: "Outside the no-fee part of our
       in-home service area a travel fee applies: you are told the amount
       when you book, and it is collected at the visit." WHY: FST is booked
       and paid in one step on Calendly, so "confirmed before you book" (the
@@ -257,7 +268,8 @@ brief, except the founders landing page's layout notes, which are cut to the rul
       adjust to you throughout the session." (no "pain-free" outside the
       definition); the not-medical FAQ is the canonical question "Is FST™
       massage or medical treatment?" with the canonical sentence; the
-      travel sentence verbatim with Harmony Grove; the DISCLAIMER block
+      travel sentence verbatim with Harmony Grove (and, since Dec 8 2026,
+      Rancho Santa Fe); the DISCLAIMER block
       verbatim after the payment lines, the attribution line last; the
       credential "Precision Nutrition Level 2 Certified Master Coach"; the
       button text "Book Your First Visit", every button scrolling to the
@@ -459,7 +471,7 @@ nothing else. Figures and locked sentences are VERBATIM from the full brief.
   TERMS
     ALL RECURRING BILLING IS EVERY 4 WEEKS. NO PRODUCT BILLS MONTHLY. The Program, the Executive Reset and the Tune-Up all bill on a 4-week cycle. There is no month-to-month option on any product and no monthly billing anywhere on the card. "month-to-month" and "billed monthly" are BANNED literal terms on public pages. The one legitimate "per month" in published copy is the TEQNEEQ MEMBERSHIP at $119/mo - that is Teqneeq's billing, not OmniFit's, and it stays. Cadence language ("monthly progress reports", "tracked monthly") describes how often something happens, not how it is billed, and stays.
     No contract exceeds $4,400. No exit fees. Round numbers only. No processing fees are added to stated prices; the 2.9% card fee stays retired.
-    TRAVEL FEE (in-home training; never a dollar figure): "No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Bernardo, 4S Ranch or Poway; elsewhere in our in-home service area a travel fee applies, confirmed before you book." Territory pages in the area: "No travel fee in [Town]; it's inside our in-home service area." Outside it (La Jolla, Del Mar, Rancho Santa Fe, Solana Beach, Encinitas, Carlsbad): "A travel fee applies in [Town], confirmed before you book." In-home page: the no-fee towns in its service-area list carry a "No travel fee" tag (4S Ranch is not on that page; Poway reads "Also serving Poway (no travel fee)"), and the page says "No travel fee for the marked areas; elsewhere a travel fee applies, confirmed before you book."
+    TRAVEL FEE (in-home training; never a dollar figure; Rancho Santa Fe joined the no-fee list by owner decision, Dec 8 2026): "No travel fee in Carmel Valley, Santaluz, Fairbanks Ranch, Rancho Santa Fe, Rancho Bernardo, 4S Ranch or Poway; elsewhere in our in-home service area a travel fee applies, confirmed before you book." Territory pages in the area: "No travel fee in [Town]; it's inside our in-home service area." Outside it (La Jolla, Del Mar, Solana Beach, Encinitas, Carlsbad): "A travel fee applies in [Town], confirmed before you book." In-home page: the no-fee towns in its service-area list carry a "No travel fee" tag (4S Ranch is not on that page; Poway reads "Also serving Poway (no travel fee)"), and the page says "No travel fee for the marked areas; elsewhere a travel fee applies, confirmed before you book."
     30-DAY FIT GUARANTEE, canonical (owner, Oct 17 2026; byte-identical wherever it appears): "If OmniFit isn't the right fit within your first 30 days on The Foundation, The Program or the Executive Reset, tell us in writing and we'll refund the unused portion of your enrollment." "No compliance test" stays beside it. It promises a refund and an exit, never a result (TIER 2 item 6). WORDING CHANGES REQUIRE OWNER APPROVAL.
     The "Class IIa medical device" statement and its not-a-medical-provider note stay BYTE-IDENTICAL wherever they appear (TIER 2 item 4). "clinical-grade" and "medical-grade" are dropped SITEWIDE: device copy reads "multi-frequency bioimpedance" and the Rates assessment paragraph "a measured baseline session".
     CONTRACT VALUE CHECK (a workflow step, not a pricing cap): owner approval before filing a client on any contract whose total exceeds $4,400. Only an off-card arrangement can reach it.
