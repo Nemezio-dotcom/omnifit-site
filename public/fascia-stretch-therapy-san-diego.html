@@ -894,6 +894,84 @@ OmniFit | Site-wide Header Injection · Sept 2026 (entity block Oct 17 2026:
     color: var(--white-50);
   }
 
+  /* ── Hero video (owner, Dec 9 2026): the one self-hosted clip. Beside the
+     copy from 960px up, under the booking buttons below that. The frame and
+     the file are both 9:16 and the video is fitted with "contain", so nothing
+     in the picture, its on-screen text included, is ever cropped. ── */
+  #omni-fst .fs-hero-video {
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+    margin: 36px auto 0;
+  }
+  #omni-fst .fs-video-frame {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--navy);
+    border: 1px solid var(--white-20);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  #omni-fst .fs-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: var(--navy);
+  }
+  #omni-fst .fs-video-play {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, rgba(10,22,40,0) 55%, rgba(10,22,40,0.35) 100%);
+    border: 0;
+    padding: 0 0 27%; /* lifts the button clear of the title that is part of the picture */
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #omni-fst .fs-video-play[hidden] { display: none; }
+  #omni-fst .fs-video-play span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    transition: transform 0.25s, background 0.25s;
+  }
+  #omni-fst .fs-video-play:hover span,
+  #omni-fst .fs-video-play:focus-visible span { transform: scale(1.06); background: var(--gold-light); }
+  #omni-fst .fs-video-play:focus-visible { outline: 2px solid var(--gold-light); outline-offset: -6px; border-radius: 18px; }
+  #omni-fst .fs-video-play svg { width: 28px; height: 28px; margin-left: 4px; fill: var(--navy); }
+  #omni-fst .fs-video-cap {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--white-50);
+    line-height: 1.5;
+  }
+  @media (min-width: 960px) {
+    #omni-fst .fs-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      column-gap: 60px;
+      align-items: center;
+      max-width: 1120px;
+      text-align: left;
+    }
+    #omni-fst .fs-hero-sub { margin-left: 0; margin-right: 0; text-align: left; }
+    #omni-fst .fs-hero-pills,
+    #omni-fst .fs-cta-row { justify-content: flex-start; }
+    #omni-fst .fs-hero .fs-cta-note { text-align: left; }
+    #omni-fst .fs-hero-video { margin: 0; }
+  }
+
   /* ════════════════ SECTIONS ════════════════ */
   #omni-fst .fs-section { margin-bottom: 3rem; }
   #omni-fst .fs-section-head { text-align: center; margin-bottom: 28px; }
@@ -1362,6 +1440,7 @@ ANNOUNCEMENT: {"text": "Limited availability for 1:1 coaching. Book a consultati
 
   <!-- ════════════ HERO ════════════ -->
   <section class="fs-hero">
+    <div class="fs-hero-copy">
     <span class="fs-badge">In-Home · North County San Diego</span>
     <h1>Fascia Stretch Therapy™<br><em>in San Diego, in Your Home</em></h1>
     <p class="fs-hero-sub">
@@ -1381,6 +1460,20 @@ ANNOUNCEMENT: {"text": "Limited availability for 1:1 coaching. Book a consultati
       <a class="fs-btn fs-btn-ghost" href="#fs-rates">See the Rates</a>
     </div>
     <div class="fs-cta-note">First Visit: $150 · 90 minutes · in your home</div>
+    </div>
+
+    <!-- ════════════ HERO VIDEO (owner, Dec 9 2026). The one self-hosted clip CANON allows on
+         this page: Nemezio stretching a client, 40 seconds, the owner's own cut with its
+         on-screen text, never cropped or re-edited. certify.py holds the file and this tag. ════════════ -->
+    <div class="fs-hero-video">
+      <div class="fs-video-frame">
+        <video class="fs-video" controls playsinline preload="none" width="720" height="1280" poster="/assets/img/in-home-assisted-stretching-poster.jpg" aria-label="In-home assisted stretching with Nemezio LopezPerez, a 40-second video">
+          <source src="/assets/video/in-home-assisted-stretching.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="fs-video-play" aria-label="Play the video" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
+      </div>
+      <p class="fs-video-cap">40 seconds: what an in-home visit looks like.</p>
+    </div>
   </section>
 
   <div class="omni-band omni-band--cream">
@@ -1790,6 +1883,27 @@ ANNOUNCEMENT: {"text": "Limited availability for 1:1 coaching. Book a consultati
   </div>
 
 </div>
+
+<script>
+/* Hero video: a gold play button over the cover image. Without this script the
+   browser's own controls show, so the video plays either way. Sends no event. */
+(function () {
+  var box = document.querySelector('#omni-fst .fs-hero-video');
+  if (!box) return;
+  var video = box.querySelector('video'), play = box.querySelector('.fs-video-play');
+  if (!video || !play) return;
+  function started() { play.hidden = true; video.setAttribute('controls', ''); }
+  video.removeAttribute('controls');
+  play.hidden = false;
+  play.addEventListener('click', function () {
+    started();
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+    video.focus();
+  });
+  video.addEventListener('play', started);
+})();
+</script>
 </main>
 <!-- ===== OmniFit Performance Footer (BRAND-ALIGNED · JULY 2026 · v3) ===== -->
 <!-- Changelog v3: Locations card — studio line + in-home service areas now link

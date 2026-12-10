@@ -21,6 +21,8 @@ site/nav.html                     announcement bar + site header + primary nav (
 site/site.css, site/site.js       shared CSS / JS (site.js sends every event)
 site/icons.py                     the gold line-SVG icon for every emoji the pages used
 site/img/logo.svg, logo.png       the brand logo (the SVG is inlined into site/nav.html)
+site/video/*.mp4                  self-hosted video, copied to public/assets/video/ (one file: the FST page's
+                                  hero clip). Cloudflare Pages takes no file over 25 MiB; build.py --check fails one
 build.py                          stdlib-only build + checks
 public/                           generated output (committed)
 assistant/knowledge.md            Ask OmniFit fact sheet (public facts only)

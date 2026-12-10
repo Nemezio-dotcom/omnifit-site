@@ -32,6 +32,7 @@ Sources
   pages/home-1..7.html              homepage sections, concatenated in HOME_ORDER
   site/layout.html, site/nav.html, site/site.css, site/site.js
   site/img/*                        static images, copied to public/assets/img/
+  site/video/*                      self-hosted video, copied to public/assets/video/
 
 Ask OmniFit (the on-site AI assistant): functions/_lib/knowledge.js is
 regenerated from assistant/knowledge.md on every build, site/assistant.js and
@@ -438,7 +439,12 @@ HEADERS_TXT = """https://:project.pages.dev/*
 
 /assets/img/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/assets/video/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 """
+
+PAGES_MAX_FILE_BYTES = 25 * 1024 * 1024   # Cloudflare Pages: maximum size of one asset
 
 STYLE_RE = re.compile(r"<style\b[^>]*>.*?</style>", re.S | re.I)
 LINK_RE = re.compile(r"<link\b[^>]*>", re.I)
@@ -708,6 +714,9 @@ def build():
     # Self-hosted web fonts: site/fonts/<file> is served at /assets/fonts/<file>.
     if (SITE / "fonts").is_dir():
         shutil.copytree(SITE / "fonts", PUBLIC / "assets" / "fonts")
+    # Self-hosted video: site/video/<file> is served at /assets/video/<file>.
+    if (SITE / "video").is_dir():
+        shutil.copytree(SITE / "video", PUBLIC / "assets" / "video")
     (PUBLIC / "assets" / "site.css").write_text(
         read(SITE / "site.css").rstrip() + "\n\n/* ===== Footer (source: pages/footer.html) ===== */\n" + footer_css + "\n"
         + ("\n" + read(SITE / "blog.css") if posts else ""),
@@ -1269,6 +1278,17 @@ def check():
             problems.append(f"404.html: links must be Home and Book Your Consultation only, got {hrefs}")
     if "404" in (PUBLIC / "sitemap.xml").read_text(encoding="utf-8"):
         problems.append("sitemap.xml lists the 404 page")
+    # Cloudflare Pages refuses a single file over 25 MiB, and the deploy fails
+    # with it. Self-hosted video is the only thing here that can get that big.
+    for f in sorted(PUBLIC.rglob("*")):
+        if f.is_file() and f.stat().st_size > PAGES_MAX_FILE_BYTES:
+            problems.append(f"{f.relative_to(PUBLIC)} is {f.stat().st_size / 1048576:.1f} MiB: "
+                            f"Cloudflare Pages takes no file over 25 MiB")
+    if (SITE / "video").is_dir():
+        for src in sorted((SITE / "video").iterdir()):
+            built_video = PUBLIC / "assets" / "video" / src.name
+            if not built_video.exists() or built_video.stat().st_size != src.stat().st_size:
+                problems.append(f"video: public/assets/video/{src.name} missing or differs from site/video/{src.name} (run python3 build.py)")
     hd = (PUBLIC / "_headers")
     if not hd.exists() or hd.read_text(encoding="utf-8") != HEADERS_TXT:
         problems.append("_headers: preview-hostname noindex rule or security headers missing or altered")

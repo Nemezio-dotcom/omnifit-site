@@ -2,7 +2,7 @@
 (a) compliance strikes  (b) stale canon  (c) broken structure.
 Nothing else is a finding. Em-dashes are NOT scanned (voice preference).
 Every rule is expressed as a rule, never a line number, and negative-tested."""
-import re, glob, json, hashlib, html, html.parser, sys, os
+import re, glob, json, hashlib, html, html.parser, sys, os, struct, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import faq
 
@@ -2164,7 +2164,111 @@ _FST_BANNED = [
     ("outcome 'in N sessions'", r'\bin\s+(?:\d+|two|three|four|five|six)\s+sessions?\b'),
 ]
 _FST_NEG = r"\b(?:no|not|nor|never|without|isn't|don't|doesn't)\b"
-_FST_EMBED = re.compile(r'<video\b|<iframe\b|youtube\.com|youtu\.be|vimeo\.com|stretchtowin\.com', re.I)
+# THE VIDEO (owner, Dec 9 2026). CANON's Stretch to Win rule 4 allows a video
+# of Nemezio stretching a client, one minute at most. Until this run every
+# <video> on an FST surface failed, so that none could be added without the
+# rule being read again; the owner has now added one. Allowed, and nothing
+# wider: ONE <video> on the FST page, playing the one self-hosted file below
+# and no other source, never autoplay, the file no longer than 60 seconds.
+# The length is read from the MP4 itself (fst_video_file), so for this file
+# rule 4 is machine-checked. Still failed on every FST surface: <iframe>,
+# YouTube, Vimeo, anything from the Stretch to Win site, a <video> anywhere
+# but the FST page, a second <video>, a <video> that plays another file.
+# NOT machine-checked, and still the owner's warranty: that the clip shows
+# Nemezio stretching a client, teaches no stretch (rule 3), and that the
+# client on camera agreed in writing to appear on the site.
+FST_VIDEO_SRC = "/assets/video/in-home-assisted-stretching.mp4"
+FST_VIDEO_FILE = "site/video/in-home-assisted-stretching.mp4"
+FST_VIDEO_MAX_SECONDS = 60
+_FST_EMBED = re.compile(r'<iframe\b|youtube\.com|youtu\.be|vimeo\.com|stretchtowin\.com', re.I)
+_FST_VIDEO = re.compile(r'<video\b[^>]*>(?:.*?</video\s*>)?', re.I | re.S)
+
+def fst_video(text, path=""):
+    """(a) <video> on FST surfaces: [(what, context)]. One is allowed: on the
+    FST page, once, playing FST_VIDEO_SRC and nothing else, never autoplay."""
+    out, n = [], 0
+    on_page = path.replace(os.sep, '/') == FST_PAGE
+    blanked = _blank_noncopy(text)
+    for a, b in fst_spans(text, path):
+        for m in _FST_VIDEO.finditer(blanked[a:b]):
+            n += 1
+            tag = m.group(0); ctx = ' '.join(tag.split())[:140]
+            if not on_page:
+                out.append(("FST surface: '<video' (the one owner-approved clip is on the FST page only)", ctx)); continue
+            srcs = re.findall(r'''\bsrc\s*=\s*["']?([^"'\s>]+)''', tag, re.I)
+            if srcs != [FST_VIDEO_SRC]:
+                out.append((f"FST surface: '<video' plays {', '.join(srcs) or 'no file'} (only {FST_VIDEO_SRC}: the owner's clip, self-hosted)", ctx))
+            if re.search(r'\bautoplay\b', re.match(r'<video\b[^>]*>', tag, re.I).group(0), re.I):
+                out.append(("FST surface: '<video' with autoplay (the clip plays when the visitor asks for it)", ctx))
+    if on_page and n > 1:
+        out.append((f"FST surface: {n} <video> elements (one clip, once)", ""))
+    return out
+
+def _mp4_seconds(path):
+    """Length of an MP4 in seconds, read from its moov > mvhd box. None when
+    the file is missing or is not an MP4 that states its length."""
+    try: data = open(path, 'rb').read()
+    except OSError: return None
+    def boxes(lo, hi):
+        while lo + 8 <= hi:
+            size, kind = struct.unpack('>I4s', data[lo:lo + 8]); head = 8
+            if size == 1:
+                if lo + 16 > hi: return
+                size = struct.unpack('>Q', data[lo + 8:lo + 16])[0]; head = 16
+            elif size == 0: size = hi - lo
+            if size < head or lo + size > hi: return
+            yield kind, lo + head, lo + size
+            lo += size
+    for kind, lo, hi in boxes(0, len(data)):
+        if kind != b'moov': continue
+        for k2, lo2, hi2 in boxes(lo, hi):
+            if k2 != b'mvhd' or hi2 - lo2 < 32: continue
+            if data[lo2] == 1: scale, dur = struct.unpack('>IQ', data[lo2 + 20:lo2 + 32])
+            else: scale, dur = struct.unpack('>II', data[lo2 + 12:lo2 + 20])
+            return dur / scale if scale else None
+    return None
+
+def fst_video_file(path=FST_VIDEO_FILE):
+    """Rule 4 for the one self-hosted clip: the file is there and runs no
+    longer than FST_VIDEO_MAX_SECONDS: [what]."""
+    secs = _mp4_seconds(path)
+    if secs is None: return [f"{path} is missing, or is not an MP4 whose length can be read"]
+    if secs > FST_VIDEO_MAX_SECONDS:
+        return [f"{path} runs {secs:.1f} seconds: a video of Nemezio stretching a client is {FST_VIDEO_MAX_SECONDS} seconds at most (Stretch to Win rule 4)"]
+    return []
+
+def _selftest_fst_video():
+    P = FST_PAGE
+    ok = ('<div class="fs-hero-video"><video class="fs-video" controls playsinline preload="none" width="720" height="1280" '
+          'poster="/assets/img/in-home-assisted-stretching-poster.jpg"><source src="' + FST_VIDEO_SRC + '" type="video/mp4"></video></div>')
+    assert not fst_video(ok, P) and not fst_banned(ok, P), f"FST video self-test: the owner's clip flagged on the FST page: {fst_video(ok, P)}"
+    assert not fst_video('<video src="' + FST_VIDEO_SRC + '" controls></video>', P), "FST video self-test: the clip as a src attribute flagged"
+    for bad, why in ((ok + ok, "twice"),
+                     (ok.replace(FST_VIDEO_SRC, "/assets/video/another-clip.mp4"), "playing another file"),
+                     (ok.replace(FST_VIDEO_SRC, "https://stretchtowin.com/media/intro.mp4"), "playing a file from the Stretch to Win site"),
+                     (ok.replace('</video>', '<source src="/assets/video/another-clip.webm" type="video/webm"></video>'), "with a second source"),
+                     (ok.replace(' controls ', ' controls autoplay muted '), "on autoplay"),
+                     ('<video controls></video>', "with no file"),
+                     ('<video controls poster="/assets/img/x.jpg">', "unclosed and with no file")):
+        assert fst_video(bad, P) and fst_banned(bad, P), f"FST video self-test: a <video> {why} passed"
+    assert fst_banned('<p>Watch:</p><iframe src="https://www.youtube.com/embed/x"></iframe>', P), "FST video self-test: a YouTube embed passed"
+    assert fst_banned('<p>Watch it on https://vimeo.com/1 or https://youtu.be/x</p>', P), "FST video self-test: a Vimeo / YouTube link passed"
+    assert fst_video(ok, FST_HEADER), "FST video self-test: the clip in the FST header passed"
+    assert fst_video('<p>Training.</p><!-- FST-BLOCK -->' + ok + '<!-- /FST-BLOCK -->', "pages/home-4.html"), "FST video self-test: the clip in another page's FST block passed"
+    assert not fst_video('<p>Training.</p>' + ok, "pages/weight-loss.html"), "FST video self-test: a video off an FST surface is not this rule's business"
+    assert not fst_video('<!-- <video src="/assets/video/old.mp4"></video> -->' + ok, P), "FST video self-test: a commented-out tag read as a video"
+    def mp4(scale, dur, version=0):
+        body = (struct.pack('>B3xQQIQ', 1, 0, 0, scale, dur) if version else struct.pack('>B3xIIII', 0, 0, 0, scale, dur)) + b'\0' * 80
+        mvhd = struct.pack('>I4s', 8 + len(body), b'mvhd') + body
+        return struct.pack('>I4s4sI', 16, b'ftyp', b'isom', 0) + struct.pack('>I4s', 8 + len(mvhd), b'moov') + mvhd
+    with tempfile.TemporaryDirectory() as d:
+        def made(name, data):
+            f = os.path.join(d, name); open(f, 'wb').write(data); return f
+        assert _mp4_seconds(made("a.mp4", mp4(1000, 40507))) == 40.507, "FST video self-test: a 40.5-second file misread"
+        assert _mp4_seconds(made("b.mp4", mp4(600, 36000, version=1))) == 60.0, "FST video self-test: a version-1 header misread"
+        assert not fst_video_file(made("c.mp4", mp4(1000, 60000))), "FST video self-test: a 60-second file flagged"
+        assert fst_video_file(made("d.mp4", mp4(1000, 60001))), "FST video self-test: a file over 60 seconds passed"
+        assert fst_video_file(made("e.mp4", b'not a video')) and fst_video_file(os.path.join(d, "none.mp4")), "FST video self-test: a missing or unreadable file passed"
 
 def fst_banned(text, path=""):
     """(a) Banned words and claims on FST surfaces: [(label, context)]."""
@@ -2197,12 +2301,13 @@ def fst_banned(text, path=""):
                         scan[max(0, m.start() - 60):m.end() + 60].strip()))
         raw = _blank_noncopy(text)[a:b]
         for m in _FST_EMBED.finditer(raw):
-            out.append((f"FST surface: '{m.group(0)}' (no embedded video, nothing from the Stretch to Win site)",
+            out.append((f"FST surface: '{m.group(0)}' (no embedded player, nothing from the Stretch to Win site)",
                         raw[max(0, m.start() - 40):m.end() + 40].strip()))
     # Once on its own (the FAQ answer) and once more inside the disclaimer
     # block, where there is one (owner, Nov 21 2026).
     if n_med > 1 + min(n_tail, 1):
         out.append((f"FST: the not-medical sentence appears {n_med} times in this file (once, plus once inside the disclaimer)", FST_NOT_MEDICAL))
+    out += fst_video(text, path)
     if n_tail > 1:
         out.append((f"FST: the disclaimer appears {n_tail} times in this file (once)", FST_DISCLAIMER_TAIL[:80]))
     return out
@@ -2972,6 +3077,14 @@ def run():
     for f in fst_files:
         for what, ctx in _fst(fst_banned, f):
             print(f"   {f}\n      [{what}]\n      …{ctx[:130]}…"); A+=1
+    _selftest_fst_video()
+    fst_video_on_page = FST_VIDEO_SRC in fst_files[FST_PAGE]
+    if fst_video_on_page:
+        for what in fst_video_file():
+            print(f"   [{what}]"); A+=1
+    print("   (FST video: " + (f"the owner's one self-hosted clip on the FST page, {_mp4_seconds(FST_VIDEO_FILE) or 0:.1f} seconds of the "
+          f"{FST_VIDEO_MAX_SECONDS} rule 4 allows, read from the file" if fst_video_on_page else "none on the FST page")
+          + "; any other <video>, <iframe>, YouTube, Vimeo or Stretch to Win URL on an FST surface fails: self-tested both ways)")
     n_fst = sum(1 for f in fst_files if _fst(fst_spans, f))
     print(f"   (FST surfaces: banned words and claims self-tested both ways; {len(fst_files)} files swept, "
           f"{n_fst} carry an FST surface)")

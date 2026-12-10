@@ -343,6 +343,9 @@ Therapy. No run, and no owner override inside a run, relaxes one.)
   4. VIDEO LIMITS, for any future video: Nemezio stretching a client, 1
      minute maximum; a client testimonial, 2 minutes maximum. The FST Launch
      run added no video.
+     (AMENDED Dec 9 2026, owner: one video of Nemezio stretching a client
+     is now on the FST page, 40.5 seconds. See THE VIDEO below. The limits
+     themselves are unchanged.)
   5. ATTRIBUTION, verbatim, at the foot of the FST page: "Fascia Stretch
      Therapy™ and FST™ are trademarks of the Stretch to Win Institute."
   COMPLIANCE FOR FST COPY (the two-tier screen applies in full; these are
@@ -383,7 +386,10 @@ Therapy. No run, and no owner override inside a run, relaxes one.)
         "therapy" outside the method's name, diagnose, rehab, fix, pain /
         injury, guarantee, free, "in N sessions", "assessment" used for the
         First Visit (the only legal use is the Performance Assessment being
-        denied), an embedded video or a stretchtowin.com URL.
+        denied), an embedded video or a stretchtowin.com URL. (AMENDED Dec 9
+        2026, owner: "an embedded video" now reads: an <iframe>, a YouTube
+        or Vimeo URL, or any <video> other than THE VIDEO, which is allowed
+        once, on the FST page only.)
     (b) fst_rates - FST prices read 150 / 225 / 200 per session (1,000 the
         pack) wherever they appear; retired_225 - $225 anywhere else;
         fst_fascial - "Fascial" only in its one FAQ sentence and the mirror;
@@ -414,7 +420,15 @@ Therapy. No run, and no owner override inside a run, relaxes one.)
   stretch) and rule 4 (video length). certify.py fails any <video>,
   <iframe>, YouTube or Vimeo URL on an FST surface, so a video cannot be
   added without the rule being revisited.
+  (AMENDED Dec 9 2026, owner: the rule was revisited and one video added.
+  Rule 4's length is now machine-checked for that file: certify.py reads
+  the MP4's length and fails it over 60 seconds. Still human warranties:
+  rule 3, in copy and in what is said or shown in the video, and that the
+  video is Nemezio stretching a client. certify.py still fails any
+  <iframe>, YouTube or Vimeo URL on an FST surface, and any <video> that
+  is not THE VIDEO.)
   THE FST PAGE (/fascia-stretch-therapy-san-diego): title "Fascia Stretch Therapy™ in San Diego | In-Home | OmniFit Performance". Nine FAQ questions; the header FAQPage is identical to them. No In Short block and no shared "Who this is for" block (both name pain and the training facility). Headings say "senior adults", never "older adults". Its research figures (Stathokostas et al. 2013, Wilke et al. 2019) are published third-party figures, cited with the note that they are not studies of the service and make no claim about outcomes.
+  THE VIDEO (owner, Dec 9 2026): site/video/in-home-assisted-stretching.mp4, served at /assets/video/in-home-assisted-stretching.mp4, is the owner's own 40.5-second cut ("calm cut, no music") of Nemezio stretching a client in her home, with his on-screen text and end card. OWNER RULE, his words: "Do not remove the texts on the video": the picture is never cropped, trimmed, re-edited or overlaid; it was only scaled to 720 x 1280 and compressed to fit Cloudflare Pages' 25 MiB file limit. OWNER WARRANTIES (Dec 9 2026): the client on camera agreed in writing to appear on the website, and nothing said in the video describes a stretch. Self-hosted: never YouTube, Vimeo or any other embed, and never a download of the Instagram version (its music is not licensed for the site). Shown in EXACTLY ONE place: the FST page's hero, beside the copy from 960px and under the booking buttons below that, with the cover image site/img/in-home-assisted-stretching-poster.jpg (a frame of the same video). It plays only when the visitor presses play, with sound, and loads nothing until then. Putting it anywhere else (the homepage FST block, the rates page, a territory page) or replacing the file is an owner decision.
   THE BADGE: site/img/fst-certified-level-1.png is the owner's "FST Certified Level 1" PNG, UNMODIFIED. Never recoloured, cropped, redrawn or resized without owner approval. It sits on a white rounded panel, never on navy. Alt text: "Fascia Stretch Therapy™ Certified Level 1 badge". Shown in EXACTLY THREE places: the FST page's practitioner block, the about credentials entry and the homepage FST block. Nowhere else: not the nav, the footer or beside the OmniFit logo.
 
 PRICING — OCTOBER 2026 CARD (owner-confirmed Sept 13 2026). Published copy uses THIS card and
