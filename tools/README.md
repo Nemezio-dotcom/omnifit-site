@@ -1368,3 +1368,29 @@ DEPLOY.md "Measurement" and manual step 6g.
 - **What no check here can see:** Automatic Advanced Matching. It is a
   switch in OpenAI Ads Manager that the real script reads from OpenAI's
   server; the stub knows nothing of it. DEPLOY.md manual step 6g.
+
+## Stretching video run (Dec 9 2026)
+
+- **`fst_video` and `fst_video_file`** (certify.py, category a; rows in the
+  FST table above). `<video>` left the blanket FST embed ban: one is allowed
+  on the FST page, playing `/assets/video/in-home-assisted-stretching.mp4`
+  and no other source, never `autoplay`, and the file's length, read from the
+  MP4 by `_mp4_seconds`, is 60 seconds or less (Stretch to Win rule 4).
+  `<iframe>`, YouTube, Vimeo and stretchtowin.com still fail on every FST
+  surface. `_selftest_fst_video` tests both ways, the length on generated
+  files.
+- **`build.py --check`** fails any file in `public/` over 25 MiB, the
+  largest single file Cloudflare Pages accepts, and a file in
+  `public/assets/video/` that differs from `site/video/`.
+- **`tracktest.js` section 12** (7 assertions) loads the FST page and
+  proves: no video event before play; play, pause, play sends `video_start`
+  once with `cta_location` and `video_title` only; ended, replay, ended
+  sends `video_complete` once; a `<video>` without `data-video-title` sends
+  nothing; neither event moves Meta's or OpenAI's hit count; the gold play
+  button gives way to the browser's controls once the video plays. The
+  media events are dispatched on the element, so the section needs no codec
+  and no 40-second wait.
+- **What no check here can see:** that the picture is the owner's cut with
+  its on-screen text (CANON THE VIDEO), that it teaches no stretch, the
+  client's written consent, and playback in Safari on an iPhone from the
+  live site. See REPORT.md, Stretching video run.

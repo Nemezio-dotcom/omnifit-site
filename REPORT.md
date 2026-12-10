@@ -297,7 +297,7 @@ The owner asked in chat to put the new assisted-stretching ad video on the site 
 |---|---|
 | `site/video/in-home-assisted-stretching.mp4` (new; built to `public/assets/video/`) | The owner's clip, scaled and compressed. See "The file". |
 | `site/img/in-home-assisted-stretching-poster.jpg` (new) | The cover image: the frame at 2.5 seconds of the same video, 720 x 1280, 59 KB. |
-| `pages/fascia-stretch-therapy-san-diego.html` | Hero: the existing copy is wrapped in `.fs-hero-copy` (not one word changed) and followed by `.fs-hero-video`: one `<video>` (`controls playsinline preload="none"`, the cover as `poster`), a gold play button, and one caption line, "40 seconds: what an in-home visit looks like." From 960px the hero is two columns, copy left and video right; below that it is as it was, with the video under the booking buttons. A 14-line inline script shows the play button and hides it on play; with no script the browser's own controls show. It sends no event. |
+| `pages/fascia-stretch-therapy-san-diego.html` | Hero: the existing copy is wrapped in `.fs-hero-copy` (not one word changed) and followed by `.fs-hero-video`: one `<video>` (`controls playsinline preload="none"`, the cover as `poster`), a gold play button, and one caption line, "40 seconds: what an in-home visit looks like." From 960px the hero is two columns, copy left and video right; below that it is as it was, with the video under the booking buttons. A 14-line inline script shows the play button and hides it on play; with no script the browser's own controls show. It sends no event (the two play events added later the same day are sent by `site.js`: see the addendum). |
 | `build.py` | `site/video/` is copied to `public/assets/video/`; `_headers` caches `/assets/video/*` like images; `--check` fails any built file over 25 MiB (Cloudflare Pages' per-file limit) and a video that differs from its source. |
 | `tools/certify.py` | `<video>` leaves the blanket FST embed ban and gets its own rule, `fst_video`: allowed once, on the FST page, playing this one file, never autoplay. `fst_video_file` reads the MP4's length and fails it over 60 seconds. `<iframe>`, YouTube, Vimeo and stretchtowin.com still fail on every FST surface. `_selftest_fst_video` tests both ways. |
 | `CANON.md` | THE VIDEO (the file, where it is shown, the owner's "do not remove the texts" rule, his two warranties). Rule 4, ENFORCED (a) and NOT MACHINE-CHECKED each carry a dated amendment line; their original text is untouched. |
@@ -333,7 +333,7 @@ The file as sent is twice Cloudflare Pages' 25 MiB limit, so it could not ship a
 1. **Press play on an iPhone after the deploy.** If it stays black or will not start, the fix is on Cloudflare's side, not in the repo: two cache rules for `*.mp4` in the dashboard, as described on Cloudflare's "Issues with MP4 videos on iOS and Safari" page.
 2. **The client's written OK is the owner's to keep.** It is not in the repo and nothing here can check it.
 3. **The video is on the FST page only.** The homepage FST block, the rates page and the retired founders page do not carry it, and certify.py fails it anywhere else. Say so and both change.
-4. **Plays are not measured.** `site.js` sends every event and none was added. A GA4 play event is a small follow-up if wanted.
+4. **Plays are not measured.** `site.js` sends every event and none was added. A GA4 play event is a small follow-up if wanted. (DONE the same day: the owner said yes. See the addendum.)
 
 ## Judgment calls (each with the condition under which it is wrong)
 
@@ -344,3 +344,22 @@ The file as sent is twice Cloudflare Pages' 25 MiB limit, so it could not ship a
 5. **The caption line is new copy:** "40 seconds: what an in-home visit looks like." It says how short the video is and names no outcome. WRONG IF the owner wants no line under the video; it is one `<p>`.
 6. **No VideoObject schema.** The FST header's Service and FAQPage nodes are held to exact text and search work is downshifted. WRONG IF the owner wants the video eligible for video results; it is a header addition and a certify change.
 7. **The archived run was appended to an existing archive file.** `archive/REPORT-through-2026-11-27.md` held one run of Nov 27; the CANON slim-down run is of the same day, so it follows it there. Nothing already in the file changed. WRONG IF one archive file should hold one run; then it moves to a file of its own.
+
+## Addendum, same day: play tracking (owner: "Yes")
+
+Asked whether he wanted a play event in GA4 so he can see how many visitors watch the video, the owner said yes. Pushed to main as a second change, two hours after the first.
+
+| File | Change |
+|---|---|
+| `site/site.js` | Two events, GA4 only: `video_start` the first time a `<video data-video-title>` plays, `video_complete` the first time it plays to the end, once each per page load, with `cta_location` and `video_title`. The listeners are on the document in the capture phase (media events do not bubble), so no page carries a tracking script. Nothing is sent to Meta or OpenAI. |
+| `pages/fascia-stretch-therapy-san-diego.html` | The video carries `data-video-title="In-home assisted stretching"`. Nothing else on the page changed. |
+| `tools/tracktest.js` | Section 12, seven assertions: no video event before play; play, pause, play sends `video_start` once with those two params and no other; ended, replay, ended sends `video_complete` once; a video without the attribute sends nothing; Meta's and OpenAI's hit counts do not move; the gold button gives way to the browser's controls once the video plays. |
+| `CANON.md`, `DEPLOY.md` | The two events, named as sent to GA4 and as not key events; where they show in GA4. |
+
+Checks: `build.py`, `build.py --check` and `certify.py` PASSED; `tracktest.js` PASSED, 130 assertions (123 + 7). The real file was also played in Chromium from the built site: `video_start` once across a pause and resume, `video_complete` once at 40.5 seconds.
+
+Judgment calls:
+
+1. **GA4's own event names**, `video_start` and `video_complete`, so its "Video title" dimension works with no setup. WRONG IF the owner wants names in the site's own style (`fst_video_play`); then the title needs a custom dimension registered by hand.
+2. **Start and finish only, no halfway mark.** The question was how many visitors watch it. WRONG IF he wants to see where viewers drop off; `video_progress` at 25, 50 and 75 percent is the addition.
+3. **Not key events and not sent to Meta.** A play is interest, not a booking, and CANON limits what Meta receives. WRONG IF the Meta ad should optimise for video views on the site; that is an owner change to CANON MEASUREMENT.

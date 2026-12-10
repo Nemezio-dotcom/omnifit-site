@@ -108,6 +108,14 @@
                               cta_location
      booking_completed        the booking confirmed inside the embed, once per
                               page load   cta_location
+     video_start              a <video data-video-title="..."> starts playing,
+                              once per video per page load (the FST page's
+                              hero video; owner, Dec 9 2026)
+                              cta_location, video_title (the fixed label in
+                              the markup)
+     video_complete           that video plays to the end, once per video
+                              per page load   cta_location, video_title
+                              Both go to GA4 only: never Meta, never OpenAI.
    cta_location / form_location is the page slug ("home" for /).
    Meta Pixel (owner, Nov 25 2026): window.fbq exists under the same rule as
    gtag, except on /fit-check. PageView is the loader's. Sent from here:
@@ -310,6 +318,25 @@
       });
     }).observe(chooser, { attributes: true, attributeFilter: ['data-ch-key'] });
   }
+
+  /* Video (owner, Dec 9 2026): GA4 only, nothing to Meta or OpenAI. A
+     <video data-video-title="..."> reports video_start the first time it
+     plays and video_complete the first time it plays to the end, once each
+     per page load. Media events do not bubble, so the two listeners sit on
+     the document in the capture phase. video_title is the fixed label in the
+     page's own markup, never anything about the visitor. */
+  function videoEvent(mediaEvent, name, flag) {
+    document.addEventListener(mediaEvent, function (e) {
+      var v = e.target;
+      if (!v || v.nodeName !== 'VIDEO' || v[flag]) return;
+      var title = v.getAttribute('data-video-title');
+      if (!title) return;
+      v[flag] = true;
+      track(name, { cta_location: slug, video_title: title });
+    }, true);
+  }
+  videoEvent('play', 'video_start', '__omnifitVideoStarted');
+  videoEvent('ended', 'video_complete', '__omnifitVideoCompleted');
 
   /* Rates page: each ladder section the first time it scrolls into view.
      Each id is on the section's <details>, closed by default, so the summary

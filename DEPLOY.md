@@ -161,6 +161,10 @@ tracking script):
 | `booking_section_view` | the inline Calendly embed scrolls into view (IntersectionObserver), once per page load | `cta_location` |
 | `booking_time_selected` | Calendly's `calendly.date_and_time_selected` message from the embed, accepted only from a calendly.com origin | `cta_location` |
 | `booking_completed` | Calendly's `calendly.event_scheduled` message from the embed (the booking is confirmed), accepted only from a calendly.com origin, once per page load. Nothing in the message's payload is read or sent | `cta_location` |
+| `video_start` | a `<video data-video-title="...">` starts playing (the `play` media event, caught on the document in the capture phase), once per video per page load. One video carries the attribute: the FST page's hero video (owner, Dec 9, 2026) | `cta_location`, `video_title` (the attribute's fixed label, `In-home assisted stretching`) |
+| `video_complete` | that video plays to the end (the `ended` media event), once per video per page load | `cta_location`, `video_title` |
+
+`video_start` and `video_complete` are GA4's own names for video events, so GA4's built-in "Video title" dimension reads `video_title` with no setup. They are engagement, not conversions: do not mark either as a key event. Neither is sent to Meta or OpenAI. In GA4 they appear under Reports > Engagement > Events a day or so after the first play; `video_complete` divided by `video_start` is the share of viewers who watched to the end.
 
 **Meta Pixel (Nov 25, 2026; founders click events Nov 28, 2026).** Two things
 reach Meta from every page, both without parameters, and three more from

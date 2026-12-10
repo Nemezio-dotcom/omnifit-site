@@ -1467,7 +1467,7 @@ ANNOUNCEMENT: {"text": "Limited availability for 1:1 coaching. Book a consultati
          on-screen text, never cropped or re-edited. certify.py holds the file and this tag. ════════════ -->
     <div class="fs-hero-video">
       <div class="fs-video-frame">
-        <video class="fs-video" controls playsinline preload="none" width="720" height="1280" poster="/assets/img/in-home-assisted-stretching-poster.jpg" aria-label="In-home assisted stretching with Nemezio LopezPerez, a 40-second video">
+        <video class="fs-video" data-video-title="In-home assisted stretching" controls playsinline preload="none" width="720" height="1280" poster="/assets/img/in-home-assisted-stretching-poster.jpg" aria-label="In-home assisted stretching with Nemezio LopezPerez, a 40-second video">
           <source src="/assets/video/in-home-assisted-stretching.mp4" type="video/mp4">
         </video>
         <button type="button" class="fs-video-play" aria-label="Play the video" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
@@ -1886,7 +1886,8 @@ ANNOUNCEMENT: {"text": "Limited availability for 1:1 coaching. Book a consultati
 
 <script>
 /* Hero video: a gold play button over the cover image. Without this script the
-   browser's own controls show, so the video plays either way. Sends no event. */
+   browser's own controls show, so the video plays either way. Sends no event:
+   site.js reports the video starting and finishing (video_start, video_complete). */
 (function () {
   var box = document.querySelector('#omni-fst .fs-hero-video');
   if (!box) return;

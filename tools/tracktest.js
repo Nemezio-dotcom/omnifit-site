@@ -794,6 +794,46 @@ async function runFitCheck(page, answers) {
     await t.context.close();
   });
 
+  // ---- 12. FST page video: started and finished, GA4 only, once each (owner, Dec 9 2026)
+  await section("12. FST page video: video_start and video_complete, GA4 only, once each", async () => {
+    const SLUG = "fascia-stretch-therapy-san-diego";
+    const AREA = `localhost+flag /${SLUG}`;
+    const TITLE = "In-home assisted stretching";
+    const t = await newPage(browser);
+    const errors = [];
+    t.page.on("pageerror", (e) => errors.push(String(e)));
+    await t.page.goto(`${L}/${SLUG}?${FLAG}`);
+    await t.waitFor(() => t.count("meta") > 0 && t.count("oai") > 0);
+    await t.page.waitForTimeout(300);
+    const video = () => t.ga().filter((e) => /^video_/.test(e.event));
+    const before = { meta: t.count("meta"), oai: t.count("oai") };
+    assert(AREA, "the page has one video and it carries the fixed title", [TITLE], await t.page.evaluate(() => Array.from(document.querySelectorAll("video")).map((v) => v.getAttribute("data-video-title"))));
+    assert(AREA, "nothing about the video is sent before it plays", [], video());
+    // The gold button is the page's own script (it sends nothing): over the
+    // cover until the video plays, then out of the way of the browser's controls.
+    const ui = () => t.page.evaluate(() => { const v = document.querySelector("video.fs-video"), b = document.querySelector(".fs-video-play"); return { button: !b.hidden, controls: v.hasAttribute("controls") }; });
+    const uiBefore = await ui();
+    // The media events themselves, as the browser fires them on the element
+    // (they do not bubble): no codec or 40-second wait is needed to prove the
+    // listeners, and the test reads the same in any Chromium build.
+    const fire = (...names) => t.page.evaluate((list) => { const v = document.querySelector("video.fs-video"); list.forEach((n) => v.dispatchEvent(new Event(n))); }, names);
+    await fire("play", "pause", "play");
+    await t.waitFor(() => video().length > 0);
+    await t.page.waitForTimeout(300);
+    assert(AREA, "play, pause, play -> video_start once, with the page and the title and nothing else", [{ event: "video_start", params: { cta_location: SLUG, video_title: TITLE } }], video());
+    assert(AREA, "the play button shows over the cover, then gives way to the browser's controls once it plays", { before: { button: true, controls: false }, after: { button: false, controls: true } }, { before: uiBefore, after: await ui() });
+    await fire("ended", "play", "ended");
+    await t.waitFor(() => video().length > 1);
+    await t.page.waitForTimeout(300);
+    assert(AREA, "ended, replayed, ended -> video_complete once, same params", [{ event: "video_start", params: { cta_location: SLUG, video_title: TITLE } }, { event: "video_complete", params: { cta_location: SLUG, video_title: TITLE } }], video());
+    // A video with no data-video-title is not the site's to report.
+    await t.page.evaluate(() => { const v = document.createElement("video"); document.body.appendChild(v); v.dispatchEvent(new Event("play")); v.dispatchEvent(new Event("ended")); });
+    await t.page.waitForTimeout(300);
+    assert(AREA, "a video without the title attribute sends nothing", 2, video().length);
+    assert(AREA, "neither event reaches Meta or OpenAI, and nothing throws", { meta: before.meta, oai: before.oai, errors: [] }, { meta: t.count("meta"), oai: t.count("oai"), errors });
+    await t.context.close();
+  });
+
   await browser.close();
   srv.close();
 
