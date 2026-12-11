@@ -322,10 +322,10 @@ The file as sent is more than five times Cloudflare Pages' 25 MiB limit. Nothing
 
 ## Needs the owner
 
-1. **Say "publish".** Until then the story is on the branch preview only, and main is untouched.
+1. **Say "publish".** Until then the story is on the branch preview only, and main is untouched. (DONE the same day: the owner said "push to main". See the addendum.)
 2. **The page asks for clearance "from a physician or DPT"; Spencer's came from his chiropractor.** The medical disclaimer directly under the story says "cleared by a licensed physician or Doctor of Physical Therapy (DPT)", and two FAQ answers say "a physician or DPT". One earlier line says "a licensed medical professional", and the page's own table calls a DC "a licensed healthcare provider with a clinical doctorate". Nothing was changed: these are indexed lines, and the FAQ is mirrored in the header. If the standard now includes a chiropractor, say so and the three lines and the header change together.
 3. **Spencer's written OK, and Dr. Pierce being named, are the owner's to keep.** Neither is in the repo and nothing here can check them.
-4. **Plays are not measured.** The clip carries no `data-video-title`. Adding one reports `video_start` and `video_complete` to GA4 as for the stretching clip; CANON's MEASUREMENT line names that clip only, so it is an owner change.
+4. **Plays are not measured.** The clip carries no `data-video-title`. Adding one reports `video_start` and `video_complete` to GA4 as for the stretching clip; CANON's MEASUREMENT line names that clip only, so it is an owner change. (DONE the same day: the owner said yes. See the addendum.)
 5. **Press play on an iPhone after the deploy**, as for the stretching clip.
 6. **Dr. Pierce is not on /partners.** Listing him there is a separate decision and nothing on that page changed.
 
@@ -343,3 +343,24 @@ The file as sent is more than five times Cloudflare Pages' 25 MiB limit. Nothing
 10. **No guard in certify.py for the new video.** The FST video rule exists because of the Stretch to Win rules; this page has none. WRONG IF the owner wants the same lock (this file, this block, never autoplay); it is a small rule.
 11. **No link to Tidewater Chiropractic's website.** The name is credit enough and the page links to no other practice. WRONG IF the owner wants the link.
 12. **The archived run was appended to an existing archive file**, as in the Stretching video run: the Wrap-up run is of Nov 27, so it follows that day's other two.
+
+## Addendum, same day: play tracking, and published (owner: "Yes, add tracking and push to main")
+
+Shown the preview pictures and the "Needs the owner" list, the owner answered: "Yes, add tracking and push to main". Both were done as a second change, about an hour after the first, and the branch was merged to main.
+
+| File | Change |
+|---|---|
+| `pages/corrective-exercise-post-rehab.html` | The video carries `data-video-title="Return to hockey final session"`, and the play-button script's comment says that `site.js` reports the start and the finish. Nothing else on the page changed. |
+| `tools/tracktest.js` | Section 13, six assertions, on the post-rehab page: one video with the fixed title; no video event before play; play, pause, play sends `video_start` once with `cta_location` and `video_title` and no other parameter; ended, replay, ended sends `video_complete` once; the gold button gives way to the browser's controls; Meta's and OpenAI's hit counts do not move and nothing throws. |
+| `CANON.md` | THE SPENCER STORY's sentence on tracking now names the title; the MEASUREMENT line carries a dated amendment (its original text is untouched). |
+| `DEPLOY.md`, `tools/README.md` | Two videos carry the attribute; section 13. |
+
+`site/site.js` did not change: its two listeners already report any `<video data-video-title>`.
+
+Checks: `build.py`, `build.py --check` and `certify.py` PASSED; the assistant tests pass, 53 of 53; `tracktest.js` PASSED, 136 assertions (130 + 6); `mobileaudit.js` on the page at 390 and 412: no overflow, nothing clipped.
+
+Judgment calls:
+
+1. **The title is "Return to hockey final session".** It names the clip, not the client, so no client name goes to GA4. WRONG IF the owner wants to tell future stories apart by name; then it is one attribute.
+2. **Section 13 repeats section 12's steps for the second video** instead of sharing a helper, so each reads on its own. WRONG IF a third video arrives; then the three become one loop.
+3. **"Push to main" was read as the answer to item 1 only.** Item 2, the "physician or DPT" lines beside a chiropractor's clearance, is untouched and still the owner's to decide, as are items 3, 5 and 6.

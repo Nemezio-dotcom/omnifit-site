@@ -1091,7 +1091,7 @@
         </div>
         <div class="cx-story-video">
           <div class="cx-video-frame">
-            <video class="cx-video" controls playsinline preload="none" width="720" height="1280" poster="/assets/img/return-to-hockey-final-session-poster.jpg" aria-label="Agility and lateral-power drills from Spencer A.'s final session, a 22-second video with no sound">
+            <video class="cx-video" data-video-title="Return to hockey final session" controls playsinline preload="none" width="720" height="1280" poster="/assets/img/return-to-hockey-final-session-poster.jpg" aria-label="Agility and lateral-power drills from Spencer A.'s final session, a 22-second video with no sound">
               <source src="/assets/video/return-to-hockey-final-session.mp4" type="video/mp4">
             </video>
             <button type="button" class="cx-video-play" aria-label="Play the video" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
@@ -1262,7 +1262,8 @@
 <script>
 /* Client story video: a gold play button over the cover image. Without this
    script the browser's own controls show, so the video plays either way.
-   Sends no event. */
+   Sends no event: site.js reports the video starting and finishing
+   (video_start, video_complete). */
 (function () {
   var box = document.querySelector('#omni-corrective .cx-story-video');
   if (!box) return;

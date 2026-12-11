@@ -1390,6 +1390,11 @@ DEPLOY.md "Measurement" and manual step 6g.
   button gives way to the browser's controls once the video plays. The
   media events are dispatched on the element, so the section needs no codec
   and no 40-second wait.
+- **`tracktest.js` section 13** (6 assertions; owner, Dec 10 2026) does the
+  same on the post-rehab page for the client-story clip: one video with the
+  fixed title `Return to hockey final session`, nothing before play,
+  `video_start` once, `video_complete` once, the gold button giving way to
+  the controls, and no movement in Meta's or OpenAI's hit count.
 - **What no check here can see:** that the picture is the owner's cut with
   its on-screen text (CANON THE VIDEO), that it teaches no stretch, the
   client's written consent, and playback in Safari on an iPhone from the
