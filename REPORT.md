@@ -323,7 +323,7 @@ The file as sent is more than five times Cloudflare Pages' 25 MiB limit. Nothing
 ## Needs the owner
 
 1. **Say "publish".** Until then the story is on the branch preview only, and main is untouched. (DONE the same day: the owner said "push to main". See the addendum.)
-2. **The page asks for clearance "from a physician or DPT"; Spencer's came from his chiropractor.** The medical disclaimer directly under the story says "cleared by a licensed physician or Doctor of Physical Therapy (DPT)", and two FAQ answers say "a physician or DPT". One earlier line says "a licensed medical professional", and the page's own table calls a DC "a licensed healthcare provider with a clinical doctorate". Nothing was changed: these are indexed lines, and the FAQ is mirrored in the header. If the standard now includes a chiropractor, say so and the three lines and the header change together.
+2. **The page asks for clearance "from a physician or DPT"; Spencer's came from his chiropractor.** The medical disclaimer directly under the story says "cleared by a licensed physician or Doctor of Physical Therapy (DPT)", and two FAQ answers say "a physician or DPT". One earlier line says "a licensed medical professional", and the page's own table calls a DC "a licensed healthcare provider with a clinical doctorate". Nothing was changed: these are indexed lines, and the FAQ is mirrored in the header. If the standard now includes a chiropractor, say so and the three lines and the header change together. (DONE the same day: the owner said yes. See the second addendum.)
 3. **Spencer's written OK, and Dr. Pierce being named, are the owner's to keep.** Neither is in the repo and nothing here can check them.
 4. **Plays are not measured.** The clip carries no `data-video-title`. Adding one reports `video_start` and `video_complete` to GA4 as for the stretching clip; CANON's MEASUREMENT line names that clip only, so it is an owner change. (DONE the same day: the owner said yes. See the addendum.)
 5. **Press play on an iPhone after the deploy**, as for the stretching clip.
@@ -364,3 +364,25 @@ Judgment calls:
 1. **The title is "Return to hockey final session".** It names the clip, not the client, so no client name goes to GA4. WRONG IF the owner wants to tell future stories apart by name; then it is one attribute.
 2. **Section 13 repeats section 12's steps for the second video** instead of sharing a helper, so each reads on its own. WRONG IF a third video arrives; then the three become one loop.
 3. **"Push to main" was read as the answer to item 1 only.** Item 2, the "physician or DPT" lines beside a chiropractor's clearance, is untouched and still the owner's to decide, as are items 3, 5 and 6.
+
+## Second addendum, same day: clearance lines include a Doctor of Chiropractic (owner: "Yes")
+
+After the publish, asked whether to add a chiropractor (DC) to the clearance lines on the post-rehab page, the owner said yes. Merged to main as a third change.
+
+| File | Before | After |
+|---|---|---|
+| `pages/corrective-exercise-post-rehab.html`, medical disclaimer | "Clients must be cleared by a licensed physician or Doctor of Physical Therapy (DPT) before beginning post-rehab training." | "Clients must be cleared by a licensed physician, Doctor of Physical Therapy (DPT) or Doctor of Chiropractic (DC) before beginning post-rehab training." |
+| The page's FAQ and the header's FAQPage, the physical-therapy question | "Clients must have clearance from a physician or DPT before starting." | "Clients must have clearance from a physician, DPT or chiropractor (DC) before starting." |
+| The page's FAQ and the header's FAQPage, the post-rehab question | "You'll need clearance from a physician or DPT before starting: OmniFit trains, it does not treat." | "You'll need clearance from a physician, DPT or chiropractor (DC) before starting: OmniFit trains, it does not treat." |
+| `CANON.md` | | CLEARANCE LINES, under the SCOPE STATEMENT. |
+
+Three sentences on the page, two of them mirrored in the header. No title, H1, heading or meta description changed, and nothing was removed.
+
+Checks: `build.py`, `build.py --check` (SEARCH SAFETY: no warnings) and `certify.py` PASSED; with the page changed and the header not yet, certify.py failed "FAQPage answers do not mirror page" at indexes 4 and 12, and passed once the header matched. `mkheaders.py --check` PASSED; the assistant tests pass, 53 of 53; `tracktest.js` PASSED, 136 assertions; `mobileaudit.js` on the page PASSED.
+
+Judgment calls:
+
+1. **Only the three clearance lines changed.** Four other lines on the page send a reader with undiagnosed pain, or a new or worsening symptom, to "a physician or Doctor of Physical Therapy". Those are about where to be evaluated, not who may clear a client, and the owner was asked about clearance only. WRONG IF a chiropractor belongs in those lines too.
+2. **"Doctor of Chiropractic (DC)" in the disclaimer, "chiropractor (DC)" in the FAQ answers.** The disclaimer already spells its credentials out; the FAQ answers are read on their own in search results, where "DC" alone could be unclear. WRONG IF the owner wants one form in all three.
+3. **Other pages were not touched.** /about, the in-home page and the over-50 page mention a physician or a physical therapist in their own "who this is not for" lines. The owner's yes was for the post-rehab page. WRONG IF the standard should read the same on every page; that is a wider run.
+4. **The assistant's fact sheet needed no change.** It already says OmniFit works alongside physical therapists and chiropractors and may ask for clearance "from your clinician".
