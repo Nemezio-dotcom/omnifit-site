@@ -1,102 +1,6 @@
 # Run reports
 
-This file holds the most recent runs, newest last. Everything up to and including the Fascia + Seniors run (43 run sections, 9,160 lines, Territory-Page Propagation of Aug 2026 through Nov 27, 2026) is in `archive/REPORT-through-2026-11-26.md`, byte-identical to how it stood here. A citation of an earlier run by name or item number ("Homepage rebuild run", "item 22", "FST Launch run") points there. The full brief the earlier runs cite is `archive/CANON-full-2026-11-27.md`. The Homepage San Diego run (Nov 27, 2026, the first of that day's three runs; 59 lines) is in `archive/REPORT-through-2026-11-27.md`, byte-identical, moved there at the start of the Rancho Santa Fe no-fee run to keep this file at five runs. The CANON slim-down run (Nov 27, 2026, the second of that day's three; 124 lines) follows it in the same file, byte-identical, moved there at the start of the Stretching video run (Dec 9, 2026) for the same reason. Nothing in `archive/` is certified, corrected or read on a run.
-
-# Wrap-up run — owner decisions recorded, run report archived, SEARCH SAFETY made visible (owner brief Nov 27, 2026)
-
-Closes out the Homepage San Diego run and the CANON slim-down. **This run changed no page.** Nothing in `pages/` or `site/` was touched, no redirect changed, and `public/` is byte-identical to main, sitemap included (`git diff main -- public pages site functions` is empty). Search Console is rechecked on Dec 11; nothing a search engine reads moved.
-
-## 1. Owner decisions on the slim-down's open items (Nov 27, 2026)
-
-| Item | Decision |
-|---|---|
-| Line count | 826 stands (827 with this run's one line). One fact per line stays; no re-wrapping. |
-| "ACE CES" | Stays published exactly as it is on the 20 pages. The brief's "ACE CES out of site copy" line was stale. CANON's existing rule, banning "ACE OES" and "Orthopedic Exercise", is the right one. No page change, no new rule. |
-| Judgment calls 1 to 7 of the slim-down report | Accepted as made. |
-| Part A, town pages | The sentence stays its own paragraph in the Meet Nemezio card. |
-| Part A, the eleven links | They keep each page's gold link style. |
-
-The "Needs the owner" list in the slim-down section above is cleared.
-
-## 2. Run report archived
-
-| | Lines |
-|---|---|
-| REPORT.md before | 9,343 |
-| Moved to `archive/REPORT-through-2026-11-26.md` (everything above "# Homepage San Diego run": 43 run sections) | 9,160 |
-| REPORT.md now (a short header, the Homepage San Diego run, the CANON slim-down, this run) | 282 |
-
-Proof: `cmp` of the archive against lines 1 to 9,160 of REPORT.md on main reports no difference, and the archive followed by the kept sections is the old file byte for byte.
-
-Citations re-pointed to the archive: eight in `tools/README.md` (the Oct 17 findings list, the measurement tables, the mobile audit method, the FST Launch and FST Reach negative tests, the founders hero figures, the Meta Pixel negative tests), one in `DEPLOY.md` (the measurement results table) and one in `tools/mobileaudit.js` ("item 22"). Nothing in `build.py` or `editorial/` cited an archived section.
-
-CANON's WORKFLOW block gained one line: "REPORT.md holds the five most recent runs. At the start of a run, older sections move byte-identical to archive/REPORT-<through date>.md." REPORT.md holds three today; five is the cap.
-
-Left as they are, and why:
-- `pages/home-1.html` has a comment citing REPORT.md, "Homepage rebuild run". It is inside `pages/` and is carried into `public/`.
-- CANON's Stretch to Win block cites "REPORT.md FST Launch run". CANON could gain one line and lose none. Its opening paragraph already says that such citations point into the archive.
-- `tools/choosertest.js` and `tools/ownership.py` mention REPORT.md as the place a run writes to, not a section of it.
-
-## 3. SEARCH SAFETY made visible
-
-New: `tools/searchsafety.py`, run by `python3 build.py --check` (and by `python3 build.py`). It compares each built page with the same file on origin/main and prints a WARNING, never a failure, when the visible copy inside `<main>` shrinks by more than a quarter, the `<title>` or the H1 changes, or a KEYWORD OWNERSHIP phrase that was on one of the page's headings on main is on none of them now. Each warning names the page, the before and the after, and ends "name this change and its ranking risk in the brief (CANON SEARCH SAFETY)". Nothing it finds is added to the check's problems; with `--strict` the exit code is still 0.
-
-On the real site today: 49 built pages compared with origin/main, 1 not compared (the founders landing page, noindex), no warnings.
-
-**Self-test** (runs inside `build.py --check` first, and its result is printed): nine fixture pairs in `tools/fixtures/searchsafety/`.
-
-| Fixture | Result |
-|---|---|
-| a page cut from 2,000 to 1,400 words | warns |
-| cut from 2,000 to 1,600 | quiet |
-| cut from 2,000 to 1,500 (exactly a quarter) | quiet |
-| grown from 2,000 to 2,400 | quiet |
-| changed H1 | warns |
-| changed title | warns |
-| keyword phrase taken off the headings | warns |
-| keyword phrase moved from one heading to another | quiet |
-| unchanged page | quiet |
-
-The self-test counts the words in the copy fixtures against their names, checks every warning ends with the sentence above, and proves that a new page is a note, that a missing origin/main is one note, and that a warning leaves the exit code at 0.
-
-**Replay** (the homepage built at the last commit of Oct 16, 2026, `9bbf8a4`, as "main"; the homepage built at `05fdafe`, Oct 18, 2026, as the build). It fires on the copy cut:
-
-```
-  WARNING  /: visible copy inside <main> went from 6,431 to 2,023 words (69% removed, more than a quarter); name this change and its ranking risk in the brief (CANON SEARCH SAFETY)
-SEARCH SAFETY: 1 warning(s); nothing fails
-```
-
-It printed that one warning and no other. The title and the H1 were the same on both days. The keyword warning did not fire: the rebuild took "personal trainer San Diego" off the H2s, but the H1 still carried it, so the phrase never left the page's headings (see judgment call 3). The rebuild run's own table counted 6,849 and 2,008 words by source fragment; this check counts everything inside `<main>` of the built page.
-
-**Through `build.py`, on a scratch copy of the repo, then discarded:** a page cut to 39% of its copy, a changed H1, a changed title, a keyword phrase removed from the homepage's headings and one new page gave four WARNING lines and one note, RESULT: PASSED, exit 0 with `--strict`.
-
-## 4. Left alone
-
-`tools/README.md`, `DEPLOY.md` and `tools/certify.py` apart from the re-pointing above (`certify.py` needed none). The two squarespace-cdn.com badge images on /about: `build.py --check` still prints its two warnings. Every redirect.
-
-## Gates
-
-| # | Gate | Result |
-|---|---|---|
-| 1 | `public/` byte-identical to main | PASS. `git diff main -- public` is empty after a full rebuild; `pages/`, `site/` and `functions/` are untouched too |
-| 2 | `python3 build.py --check` | PASS. RESULT: PASSED. It prints "search safety: self-test passed (9 fixture cases: a 2,000 to 1,400 word cut, a changed title, a changed H1 and a keyword phrase off the headings each warn; 2,000 to 1,600 does not)" |
-| 3 | `tools/certify.py` | PASS. RESULT: PASSED (0, 0, 0, not-run 0); its 20 self-tests ran |
-| 4 | Node tests | PASS. `tests/assistant.test.mjs`; `tools/widgettest.js` (4 hand-offs); `tools/choosertest.js` (30 checks, 16 combinations); `tools/tracktest.js` (89 assertions) |
-| 5 | The report archive is byte-identical to the lines it replaced | PASS (`cmp`, 9,160 lines) |
-| 6 | CANON.md gained one line and lost none | PASS. `git diff --numstat`: 1 added, 0 removed. 827 lines |
-
-## Needs the owner
-
-1. **`tools/README.md` does not describe the new check.** The brief says to leave that file alone, and CANON says it documents every check. The check is documented in the module itself and in `build.py`'s header. A short README entry belongs in the next run that may touch the file.
-
-## Judgment calls (each with the condition under which it is wrong)
-
-1. **A page that was on main and is not built any more also warns.** The brief names three conditions; a deleted page is the largest copy cut there is. WRONG IF the owner wants exactly three.
-2. **A page that is noindex on main is not compared** (today, the founders landing page). The rule speaks of an indexed page. WRONG IF ad landing pages should be watched too.
-3. **"On the page's headings" means any heading, H1 to H6.** So a phrase that leaves the H2s but stays on the H1, which is what happened to the homepage in October, does not draw the keyword warning; the copy cut drew its own. WRONG IF the owner wants a warning whenever a phrase is on fewer heading levels than before.
-4. **Exactly a quarter does not warn.** The rule says more than a quarter.
-5. **The check does not fetch.** It compares with the origin/main the checkout already has and prints that commit and its date, so an old reference is visible. A run that starts by fetching main, as runs do, compares with the live site. WRONG IF the owner wants the check to go to the network itself.
-6. **The replay needed history this checkout did not have** (it was a shallow copy that began on Oct 18). The local copy was deepened to Oct 1 to read the Oct 16 build. Nothing in the repository changed.
+This file holds the most recent runs, newest last. Everything up to and including the Fascia + Seniors run (43 run sections, 9,160 lines, Territory-Page Propagation of Aug 2026 through Nov 27, 2026) is in `archive/REPORT-through-2026-11-26.md`, byte-identical to how it stood here. A citation of an earlier run by name or item number ("Homepage rebuild run", "item 22", "FST Launch run") points there. The full brief the earlier runs cite is `archive/CANON-full-2026-11-27.md`. The Homepage San Diego run (Nov 27, 2026, the first of that day's three runs; 59 lines) is in `archive/REPORT-through-2026-11-27.md`, byte-identical, moved there at the start of the Rancho Santa Fe no-fee run to keep this file at five runs. The CANON slim-down run (Nov 27, 2026, the second of that day's three; 124 lines) follows it in the same file, byte-identical, moved there at the start of the Stretching video run (Dec 9, 2026) for the same reason. The Wrap-up run (Nov 27, 2026, the third of that day's three; 96 lines) follows them in the same file, byte-identical, moved there at the start of the Client story run (Dec 10, 2026) for the same reason. Nothing in `archive/` is certified, corrected or read on a run.
 
 # Founders text link run — "Text me" link under each booking button, three Meta click events (owner brief Nov 28, 2026)
 
@@ -363,3 +267,79 @@ Judgment calls:
 1. **GA4's own event names**, `video_start` and `video_complete`, so its "Video title" dimension works with no setup. WRONG IF the owner wants names in the site's own style (`fst_video_play`); then the title needs a custom dimension registered by hand.
 2. **Start and finish only, no halfway mark.** The question was how many visitors watch it. WRONG IF he wants to see where viewers drop off; `video_progress` at 25, 50 and 75 percent is the addition.
 3. **Not key events and not sent to Meta.** A play is interest, not a booking, and CANON limits what Meta receives. WRONG IF the Meta ad should optimise for video views on the site; that is an owner change to CANON MEASUREMENT.
+
+# Client story run — Spencer A.'s return to hockey in the post-rehab page's collaboration section, with a 22-second clip (owner, Dec 10, 2026)
+
+The owner asked in chat to place Spencer's graduation story and video on the site, after it had gone out on Instagram, LinkedIn and YouTube the same evening. Asked where, with the note that picking a spot amends CANON's "No new client figures or stories", he chose the post-rehab page over the case studies page and the partners page. He confirmed three more things in the same chat:
+
+1. The client is named "Spencer A.".
+2. Dr. Andrew Pierce and Tidewater Chiropractic are named.
+3. Spencer's written OK for the website: "Yes, in writing".
+
+**Not merged.** This run ends on the branch `spencer-story`, not on main. The owner was told that nothing goes live until he says publish (judgment call 1).
+
+## What changed
+
+| File | Change |
+|---|---|
+| `pages/corrective-exercise-post-rehab.html` | One `.cx-story` block inside "Working With Your Healthcare Team" (`#cx-collab`), between the coordination copy and the medical disclaimer: a label ("What This Looks Like"), an H3 ("Spencer A., Back on the Ice"), three paragraphs, a three-item list of the phases, a one-line consent note, and one `<video>` (`controls playsinline preload="none"`, the cover as `poster`) with a gold play button and a caption. 182 words of copy. Its CSS closes the page's style block; a short script for the play button closes the file. No existing word, heading, title, meta description or FAQ answer changed. |
+| `site/video/return-to-hockey-final-session.mp4` (new; built to `public/assets/video/`) | The owner's clip, scaled, compressed and silent. See "The file". |
+| `site/img/return-to-hockey-final-session-poster.jpg` (new) | The cover image: the frame at 1.0 second of the same video, 540 x 960, 119 KB. |
+| `CANON.md` | LANGUAGE RULES: a dated amendment line under "No new client figures or stories", then THE SPENCER STORY (where it is, what it says, the owner's two naming decisions, his consent warranty, the rules for the block, the clip). Consent list: Spencer A., with a dated note. The original lines are untouched. |
+| `tools/certify.py` | `CONSENT_LIST` gains "Spencer A.". No rule added, none relaxed. |
+| `DEPLOY.md` | `site/video/` holds two files. |
+| `REPORT.md`, `archive/REPORT-through-2026-11-27.md` | The Wrap-up run moved to the archive, byte-identical, to keep five runs here. |
+
+No header, no JSON-LD, nothing in `assistant/`, no nav and no other page changed. `public/` differs from the previous build by this page and the two new files.
+
+## What the story says, and what it does not
+
+It says who Spencer is (a men's-league ice hockey player), that a low back injury took him off the ice, that Dr. Pierce handled his care and brought in OmniFit for the stabilizing and strengthening stage, how the two worked (Dr. Pierce set the limits, saw the full program before the first session, and was asked before each progression), the three phases, and three dates: training from August 2026, cleared to play by Dr. Pierce in October, program finished December 10.
+
+It carries no figure of any kind, so TIER 2 items 2a and 2g have nothing to check. It is third person and past tense throughout. Care and clearance are always Dr. Pierce's: the copy never says OmniFit treated, diagnosed or managed the injury (TIER 1 item 3), and it uses no pain-reduction language. The facts come from the owner's own records of the engagement: Dr. Pierce's first note about Spencer and his October update, and the three training plans.
+
+## The file
+
+| | Size | Picture | Video | Audio | Length |
+|---|---|---|---|---|---|
+| As sent | 146,418,660 bytes (139.6 MiB) | 2160 x 3840 | HEVC 10-bit, 52.6 Mbps | AAC stereo | 22.2 s |
+| As shipped | 4,586,161 bytes (4.4 MiB) | 720 x 1280 | H.264 High, CRF 25 capped at 1.6 Mbps, `+faststart` | none | 22.2 s |
+
+The file as sent is more than five times Cloudflare Pages' 25 MiB limit. Nothing was cropped, trimmed, overlaid or re-edited: the frame was scaled as a whole, 9:16 to 9:16, and the page fits it with `object-fit: contain` inside a 9:16 frame. This is the clean cut. The Instagram version made the same evening carries hook text with an emoji and is meant to run under licensed music; neither belongs on the site.
+
+## Checks
+
+| Check | Result |
+|---|---|
+| `python3 build.py`, `python3 build.py --check` | PASSED. Keyword ownership: no warnings. SEARCH SAFETY: no warnings. The two warnings printed are the Squarespace images on /about, as before. |
+| `python3 tools/certify.py` | PASSED (compliance 0, stale canon 0, structure 0, not-run 0, amendment 2a/2g 0). It passed before the consent-list change as well: the story has no figure for 2a to hold. |
+| `node --test tests/assistant.test.mjs` | 53 of 53 pass. |
+| `tools/tracktest.js` | PASSED, 130 assertions. The new video has no `data-video-title`, so `site.js` sends nothing for it. |
+| `tools/mobileaudit.js /corrective-exercise-post-rehab` | 390 and 412: no overflow, nothing narrow, nothing clipped. |
+| Rendered in Chromium at 1366, 1024, 820 and 390 wide | One `h1`. No horizontal overflow. No request for the MP4 before play at any width. Pressing the gold button starts playback (the clock advanced), hides the button and shows the controls. Copy beside the clip from 860px, the clip under the copy below that. |
+
+**What was not tested:** playback from the live site or the preview, and Safari on an iPhone at all. The Stretching video run's note on Safari and MP4 byte ranges applies to this file in the same way.
+
+## Needs the owner
+
+1. **Say "publish".** Until then the story is on the branch preview only, and main is untouched.
+2. **The page asks for clearance "from a physician or DPT"; Spencer's came from his chiropractor.** The medical disclaimer directly under the story says "cleared by a licensed physician or Doctor of Physical Therapy (DPT)", and two FAQ answers say "a physician or DPT". One earlier line says "a licensed medical professional", and the page's own table calls a DC "a licensed healthcare provider with a clinical doctorate". Nothing was changed: these are indexed lines, and the FAQ is mirrored in the header. If the standard now includes a chiropractor, say so and the three lines and the header change together.
+3. **Spencer's written OK, and Dr. Pierce being named, are the owner's to keep.** Neither is in the repo and nothing here can check them.
+4. **Plays are not measured.** The clip carries no `data-video-title`. Adding one reports `video_start` and `video_complete` to GA4 as for the stretching clip; CANON's MEASUREMENT line names that clip only, so it is an owner change.
+5. **Press play on an iPhone after the deploy**, as for the stretching clip.
+6. **Dr. Pierce is not on /partners.** Listing him there is a separate decision and nothing on that page changed.
+
+## Judgment calls (each with the condition under which it is wrong)
+
+1. **A branch, not main.** CANON WORKFLOW says a run ends with a merge to main. The owner was told in chat that this one waits for "publish", as Journal posts do. WRONG IF he meant it to go live at once; then it is one merge.
+2. **Inside the collaboration section, above the disclaimer.** The section promises coordination with a client's clinician, and the story is the example; the disclaimer stays the section's last word. WRONG IF the owner wants it higher on the page, for instance after "What the Journey Looks Like From Your Side".
+3. **The sound was removed.** The clip's own sound is quiet yard audio, nobody has checked what can be heard in it, and it needs none to make its point. WRONG IF the owner wants the sound; it is a re-encode from the same source.
+4. **720 x 1280 at 4.4 MiB.** The player is 280px wide. WRONG IF it looks soft full-screen on a large phone; a 1080 version is still under the limit.
+5. **The cover is the frame at 1.0 second:** Spencer alone on the agility ladder. WRONG IF the owner prefers the frame with both of them in it (0.4 seconds).
+6. **Spencer A. went on the consent list although the story has no figure.** The list is the one place the repo records a client's consent, and certify.py uses it to keep client names out of the assistant's knowledge file. WRONG IF the list should hold only clients with published figures; then the name comes off and THE SPENCER STORY carries the warranty alone.
+7. **182 words, not the "about 100" the owner was told.** The three phases are one line each and say what the work was. WRONG IF he wants it shorter; the list is the first thing to go.
+8. **The phase descriptions are new copy** ("Daily corrective work and trunk holds in a neutral spine", "Hip-driven strength, carries and controlled rotation", "Lateral power, deceleration and rotational speed"). They describe the three training plans and name no outcome. WRONG IF a line misstates a phase.
+9. **A new H3 on an indexed page.** "Spencer A., Back on the Ice" carries no owned keyword and `tools/ownership.py` prints no warning. WRONG IF the owner wants no client name in a heading.
+10. **No guard in certify.py for the new video.** The FST video rule exists because of the Stretch to Win rules; this page has none. WRONG IF the owner wants the same lock (this file, this block, never autoplay); it is a small rule.
+11. **No link to Tidewater Chiropractic's website.** The name is credit enough and the page links to no other practice. WRONG IF the owner wants the link.
+12. **The archived run was appended to an existing archive file**, as in the Stretching video run: the Wrap-up run is of Nov 27, so it follows that day's other two.

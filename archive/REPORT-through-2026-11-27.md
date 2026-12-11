@@ -181,3 +181,99 @@ Nothing. Both items that stood here (the "ACE CES" line of the brief, and the li
 6. **The credentials sentence is checked, not the whole bio.** WRONG IF the owner wanted the Meet Nemezio block entirely free; then the credentials count on those eleven pages has no guard.
 7. **Two phrases added to the retired list** ("5.0 star", "5.0-star"). It is the one place Part B makes certify stricter. WRONG IF the owner wants no rule added in a run that removes rules; then gate 5 fails on "5.0 stars", as it would have before this run.
 
+# Wrap-up run — owner decisions recorded, run report archived, SEARCH SAFETY made visible (owner brief Nov 27, 2026)
+
+Closes out the Homepage San Diego run and the CANON slim-down. **This run changed no page.** Nothing in `pages/` or `site/` was touched, no redirect changed, and `public/` is byte-identical to main, sitemap included (`git diff main -- public pages site functions` is empty). Search Console is rechecked on Dec 11; nothing a search engine reads moved.
+
+## 1. Owner decisions on the slim-down's open items (Nov 27, 2026)
+
+| Item | Decision |
+|---|---|
+| Line count | 826 stands (827 with this run's one line). One fact per line stays; no re-wrapping. |
+| "ACE CES" | Stays published exactly as it is on the 20 pages. The brief's "ACE CES out of site copy" line was stale. CANON's existing rule, banning "ACE OES" and "Orthopedic Exercise", is the right one. No page change, no new rule. |
+| Judgment calls 1 to 7 of the slim-down report | Accepted as made. |
+| Part A, town pages | The sentence stays its own paragraph in the Meet Nemezio card. |
+| Part A, the eleven links | They keep each page's gold link style. |
+
+The "Needs the owner" list in the slim-down section above is cleared.
+
+## 2. Run report archived
+
+| | Lines |
+|---|---|
+| REPORT.md before | 9,343 |
+| Moved to `archive/REPORT-through-2026-11-26.md` (everything above "# Homepage San Diego run": 43 run sections) | 9,160 |
+| REPORT.md now (a short header, the Homepage San Diego run, the CANON slim-down, this run) | 282 |
+
+Proof: `cmp` of the archive against lines 1 to 9,160 of REPORT.md on main reports no difference, and the archive followed by the kept sections is the old file byte for byte.
+
+Citations re-pointed to the archive: eight in `tools/README.md` (the Oct 17 findings list, the measurement tables, the mobile audit method, the FST Launch and FST Reach negative tests, the founders hero figures, the Meta Pixel negative tests), one in `DEPLOY.md` (the measurement results table) and one in `tools/mobileaudit.js` ("item 22"). Nothing in `build.py` or `editorial/` cited an archived section.
+
+CANON's WORKFLOW block gained one line: "REPORT.md holds the five most recent runs. At the start of a run, older sections move byte-identical to archive/REPORT-<through date>.md." REPORT.md holds three today; five is the cap.
+
+Left as they are, and why:
+- `pages/home-1.html` has a comment citing REPORT.md, "Homepage rebuild run". It is inside `pages/` and is carried into `public/`.
+- CANON's Stretch to Win block cites "REPORT.md FST Launch run". CANON could gain one line and lose none. Its opening paragraph already says that such citations point into the archive.
+- `tools/choosertest.js` and `tools/ownership.py` mention REPORT.md as the place a run writes to, not a section of it.
+
+## 3. SEARCH SAFETY made visible
+
+New: `tools/searchsafety.py`, run by `python3 build.py --check` (and by `python3 build.py`). It compares each built page with the same file on origin/main and prints a WARNING, never a failure, when the visible copy inside `<main>` shrinks by more than a quarter, the `<title>` or the H1 changes, or a KEYWORD OWNERSHIP phrase that was on one of the page's headings on main is on none of them now. Each warning names the page, the before and the after, and ends "name this change and its ranking risk in the brief (CANON SEARCH SAFETY)". Nothing it finds is added to the check's problems; with `--strict` the exit code is still 0.
+
+On the real site today: 49 built pages compared with origin/main, 1 not compared (the founders landing page, noindex), no warnings.
+
+**Self-test** (runs inside `build.py --check` first, and its result is printed): nine fixture pairs in `tools/fixtures/searchsafety/`.
+
+| Fixture | Result |
+|---|---|
+| a page cut from 2,000 to 1,400 words | warns |
+| cut from 2,000 to 1,600 | quiet |
+| cut from 2,000 to 1,500 (exactly a quarter) | quiet |
+| grown from 2,000 to 2,400 | quiet |
+| changed H1 | warns |
+| changed title | warns |
+| keyword phrase taken off the headings | warns |
+| keyword phrase moved from one heading to another | quiet |
+| unchanged page | quiet |
+
+The self-test counts the words in the copy fixtures against their names, checks every warning ends with the sentence above, and proves that a new page is a note, that a missing origin/main is one note, and that a warning leaves the exit code at 0.
+
+**Replay** (the homepage built at the last commit of Oct 16, 2026, `9bbf8a4`, as "main"; the homepage built at `05fdafe`, Oct 18, 2026, as the build). It fires on the copy cut:
+
+```
+  WARNING  /: visible copy inside <main> went from 6,431 to 2,023 words (69% removed, more than a quarter); name this change and its ranking risk in the brief (CANON SEARCH SAFETY)
+SEARCH SAFETY: 1 warning(s); nothing fails
+```
+
+It printed that one warning and no other. The title and the H1 were the same on both days. The keyword warning did not fire: the rebuild took "personal trainer San Diego" off the H2s, but the H1 still carried it, so the phrase never left the page's headings (see judgment call 3). The rebuild run's own table counted 6,849 and 2,008 words by source fragment; this check counts everything inside `<main>` of the built page.
+
+**Through `build.py`, on a scratch copy of the repo, then discarded:** a page cut to 39% of its copy, a changed H1, a changed title, a keyword phrase removed from the homepage's headings and one new page gave four WARNING lines and one note, RESULT: PASSED, exit 0 with `--strict`.
+
+## 4. Left alone
+
+`tools/README.md`, `DEPLOY.md` and `tools/certify.py` apart from the re-pointing above (`certify.py` needed none). The two squarespace-cdn.com badge images on /about: `build.py --check` still prints its two warnings. Every redirect.
+
+## Gates
+
+| # | Gate | Result |
+|---|---|---|
+| 1 | `public/` byte-identical to main | PASS. `git diff main -- public` is empty after a full rebuild; `pages/`, `site/` and `functions/` are untouched too |
+| 2 | `python3 build.py --check` | PASS. RESULT: PASSED. It prints "search safety: self-test passed (9 fixture cases: a 2,000 to 1,400 word cut, a changed title, a changed H1 and a keyword phrase off the headings each warn; 2,000 to 1,600 does not)" |
+| 3 | `tools/certify.py` | PASS. RESULT: PASSED (0, 0, 0, not-run 0); its 20 self-tests ran |
+| 4 | Node tests | PASS. `tests/assistant.test.mjs`; `tools/widgettest.js` (4 hand-offs); `tools/choosertest.js` (30 checks, 16 combinations); `tools/tracktest.js` (89 assertions) |
+| 5 | The report archive is byte-identical to the lines it replaced | PASS (`cmp`, 9,160 lines) |
+| 6 | CANON.md gained one line and lost none | PASS. `git diff --numstat`: 1 added, 0 removed. 827 lines |
+
+## Needs the owner
+
+1. **`tools/README.md` does not describe the new check.** The brief says to leave that file alone, and CANON says it documents every check. The check is documented in the module itself and in `build.py`'s header. A short README entry belongs in the next run that may touch the file.
+
+## Judgment calls (each with the condition under which it is wrong)
+
+1. **A page that was on main and is not built any more also warns.** The brief names three conditions; a deleted page is the largest copy cut there is. WRONG IF the owner wants exactly three.
+2. **A page that is noindex on main is not compared** (today, the founders landing page). The rule speaks of an indexed page. WRONG IF ad landing pages should be watched too.
+3. **"On the page's headings" means any heading, H1 to H6.** So a phrase that leaves the H2s but stays on the H1, which is what happened to the homepage in October, does not draw the keyword warning; the copy cut drew its own. WRONG IF the owner wants a warning whenever a phrase is on fewer heading levels than before.
+4. **Exactly a quarter does not warn.** The rule says more than a quarter.
+5. **The check does not fetch.** It compares with the origin/main the checkout already has and prints that commit and its date, so an old reference is visible. A run that starts by fetching main, as runs do, compares with the live site. WRONG IF the owner wants the check to go to the network itself.
+6. **The replay needed history this checkout did not have** (it was a shallow copy that began on Oct 18). The local copy was deepened to Oct 1 to read the Oct 16 build. Nothing in the repository changed.
+

@@ -1130,6 +1130,95 @@ OmniFit | Site-wide Header Injection · Sept 2026 (entity block Oct 17 2026:
   #omni-corrective .omni-who-door { color: #fff !important; font-weight: 600; }
   #omni-corrective .omni-who-entity { font-size: 12.5px !important; color: rgba(255,255,255,0.5) !important; }
   @media (max-width: 768px) { #omni-corrective .omni-who-grid { grid-template-columns: 1fr; } }
+
+  /* ── Client story (owner, Dec 10 2026): Spencer A. in the collaboration
+     section. Copy beside a 9:16 clip from 860px up, the clip under the copy
+     below that. The frame and the file are both 9:16 and the video is fitted
+     with "contain", so nothing in the picture is ever cropped. ── */
+  #omni-corrective .cx-story {
+    max-width: 940px;
+    margin: 2rem auto;
+    background: var(--navy-light);
+    border: 1px solid var(--white-10);
+    border-radius: var(--radius-lg);
+    padding: 28px 24px;
+    text-align: left;
+  }
+  #omni-corrective .cx-story-copy p { font-size: .95rem; margin-bottom: 12px; }
+  #omni-corrective .cx-story-phases {
+    margin: 0 0 12px;
+    padding-left: 1.3rem;
+    font-family: 'Montserrat', sans-serif !important;
+    font-size: .95rem;
+    line-height: 1.7;
+    color: var(--white-70);
+  }
+  #omni-corrective .cx-story-phases li { margin-bottom: 4px; }
+  #omni-corrective .cx-story-phases strong { color: var(--white); }
+  #omni-corrective .cx-story-copy p.cx-story-note { font-size: 12.5px; color: var(--white-50); margin-bottom: 0; }
+  #omni-corrective .cx-story-video { width: 100%; max-width: 280px; margin: 24px auto 0; }
+  #omni-corrective .cx-video-frame {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--navy);
+    border: 1px solid var(--white-20);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  #omni-corrective .cx-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: var(--navy);
+  }
+  #omni-corrective .cx-video-play {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, rgba(10,22,40,0) 55%, rgba(10,22,40,0.35) 100%);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #omni-corrective .cx-video-play[hidden] { display: none; }
+  #omni-corrective .cx-video-play span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    transition: transform 0.25s, background 0.25s;
+  }
+  #omni-corrective .cx-video-play:hover span,
+  #omni-corrective .cx-video-play:focus-visible span { transform: scale(1.06); background: var(--gold-light); }
+  #omni-corrective .cx-video-play:focus-visible { outline: 2px solid var(--gold-light); outline-offset: -6px; border-radius: 18px; }
+  #omni-corrective .cx-video-play svg { width: 26px; height: 26px; margin-left: 4px; fill: var(--navy); }
+  #omni-corrective .cx-story-video p.cx-video-cap {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--white-50);
+    line-height: 1.5;
+  }
+  @media (min-width: 860px) {
+    #omni-corrective .cx-story {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      column-gap: 40px;
+      align-items: center;
+      padding: 36px 40px;
+    }
+    #omni-corrective .cx-story-video { margin: 0; }
+  }
 </style>
 <style>
   #omh-short.omh{--omh-navy:#0a1628;--omh-gold:#c9a84c;--omh-ink:#1e293b;--omh-line:rgba(10,22,40,.10);font-family:'Montserrat',system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--omh-ink);background:#fff;margin:0;padding:56px 24px 72px;line-height:1.65;-webkit-font-smoothing:antialiased;text-align:left;}
@@ -1703,6 +1792,37 @@ ANNOUNCEMENT: {"text": "Limited availability for 1:1 coaching. Book a consultati
         <p style="margin-top: 12px;">If at any point during training your symptoms change or pain increases beyond the 3/10 threshold, we will refer you back to your healthcare provider before continuing.</p>
       </div>
 
+      <!-- ════════════ CLIENT STORY (owner, Dec 10 2026). Spencer A., published with his written
+           consent; Dr. Andrew Pierce named by the owner's decision. The one client story CANON
+           allows on this page (LANGUAGE RULES, amended Dec 10 2026): no figures, third person,
+           past tense, and nothing that says OmniFit treated the injury. The clip is the owner's
+           22-second cut of Spencer's final session, scaled to 720x1280 with the sound removed,
+           never cropped or re-edited. ════════════ -->
+      <div class="cx-story">
+        <div class="cx-story-copy">
+          <span class="cx-label">What This Looks Like</span>
+          <h3>Spencer A., Back on the Ice</h3>
+          <p>Spencer A. plays men's-league ice hockey. A low back injury took him off the ice, and his chiropractor, Dr. Andrew Pierce of Tidewater Chiropractic in Solana Beach, handled his care. When that care reached the stabilizing and strengthening stage, Dr. Pierce brought in OmniFit to coach the training.</p>
+          <p>Dr. Pierce set the limits. Nemezio LopezPerez sent him the full program before the first session, changed what he asked to have changed, and cleared each progression with him before Spencer tried it.</p>
+          <ol class="cx-story-phases">
+            <li><strong>Stabilization.</strong> Daily corrective work and trunk holds in a neutral spine.</li>
+            <li><strong>Strength endurance.</strong> Hip-driven strength, carries and controlled rotation.</li>
+            <li><strong>Hockey.</strong> Lateral power, deceleration and rotational speed.</li>
+          </ol>
+          <p>Nothing moved forward because of a date on the calendar: each step was earned with clean sessions and Dr. Pierce's go-ahead. Training began in August 2026. In October Dr. Pierce cleared Spencer to play again, and on December 10 he finished the program.</p>
+          <p class="cx-story-note">One client's experience, published with his written consent. OmniFit coached the training; his care and his clearance to play were Dr. Pierce's.</p>
+        </div>
+        <div class="cx-story-video">
+          <div class="cx-video-frame">
+            <video class="cx-video" controls playsinline preload="none" width="720" height="1280" poster="/assets/img/return-to-hockey-final-session-poster.jpg" aria-label="Agility and lateral-power drills from Spencer A.'s final session, a 22-second video with no sound">
+              <source src="/assets/video/return-to-hockey-final-session.mp4" type="video/mp4">
+            </video>
+            <button type="button" class="cx-video-play" aria-label="Play the video" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
+          </div>
+          <p class="cx-video-cap">22 seconds from Spencer's final session, December 10, 2026. No sound.</p>
+        </div>
+      </div>
+
       <div class="cx-callout">
         <strong>Medical disclaimer:</strong> Corrective exercise and post-rehab training at OmniFit are not physical therapy and do not replace medical care. Clients must be cleared by a licensed physician or Doctor of Physical Therapy (DPT) before beginning post-rehab training. OmniFit does not diagnose conditions, treat acute injuries, or prescribe rehabilitation protocols.
       </div>
@@ -1861,6 +1981,28 @@ ANNOUNCEMENT: {"text": "Limited availability for 1:1 coaching. Book a consultati
   </div>
 
 </div>
+
+<script>
+/* Client story video: a gold play button over the cover image. Without this
+   script the browser's own controls show, so the video plays either way.
+   Sends no event. */
+(function () {
+  var box = document.querySelector('#omni-corrective .cx-story-video');
+  if (!box) return;
+  var video = box.querySelector('video'), play = box.querySelector('.cx-video-play');
+  if (!video || !play) return;
+  function started() { play.hidden = true; video.setAttribute('controls', ''); }
+  video.removeAttribute('controls');
+  play.hidden = false;
+  play.addEventListener('click', function () {
+    started();
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+    video.focus();
+  });
+  video.addEventListener('play', started);
+})();
+</script>
 </main>
 <!-- ===== OmniFit Performance Footer (BRAND-ALIGNED · JULY 2026 · v3) ===== -->
 <!-- Changelog v3: Locations card — studio line + in-home service areas now link

@@ -633,7 +633,8 @@ reports the missing condition, never the content.
      stated profile - and aggregate or typical-results framing is still
      never this item.
      OWNER-ATTESTED CONSENT LIST (condition 1; owner, Oct 17 2026): Isaac
-     M., Egor B., Chad C., Alo S., Mark M., Vincent, Ken, Dave R., Mariano G.
+     M., Egor B., Chad C., Alo S., Mark M., Vincent, Ken, Dave R., Mariano G.,
+     Spencer A.
      certify.py
      cannot verify a consent form, so it reads this list (CONSENT_LIST): a
      figure attributed to anyone else, or to an anonymised profile, is a
@@ -646,6 +647,10 @@ reports the missing condition, never the content.
      The sample QuadScan report on body-composition-testing is a single
      baseline scan, unattributed at the client's request (name, age, test
      date and serial removed); it carries no client-result figures in copy.
+     Spencer A. added by the owner Dec 10 2026: written consent for his story
+     and the video of his final session on corrective-exercise-post-rehab
+     (THE SPENCER STORY under LANGUAGE RULES). The story carries no figures;
+     the entry records the consent and keeps his name out of the assistant.
      BODY COMPOSITION: Bodystat readings exist only for clients who started
      at Teqneeq; older clients have no comparable readings. A body-fat or
      lean-mass figure for a client who predates Teqneeq cannot be measured
@@ -731,6 +736,8 @@ LANGUAGE RULES (Oct 17 2026)
   APPROVED SEGMENTS (persona language, no timeframe, no figures): executives and founders · desk-bound and remote professionals · active adults 50+ · professional women 35-55 with joint concerns · people returning after a long break or after physical therapy · people burned by bootcamps or big gyms · couples. The unifying audience stays "professional adults 30+".
   FRONT-DOOR LINE (verbatim): "Even if you just want to train, we can start there."
   No new client figures or stories. Case studies untouched (frozen records).
+  (AMENDED Dec 10 2026, owner: ONE client story added, THE SPENCER STORY below. The rule stands for everything else: no other new client figure or story without an owner decision.)
+  THE SPENCER STORY (owner, Dec 10 2026): one block in the "Working With Your Healthcare Team" section (#cx-collab) of corrective-exercise-post-rehab, between the coordination copy and the medical disclaimer, and nowhere else. Spencer A., a men's-league ice hockey player, came off the ice with a low back injury; his chiropractor, Dr. Andrew Pierce of Tidewater Chiropractic in Solana Beach, handled his care and brought in OmniFit to coach the stabilizing and strengthening stage. Three phases (stabilization, strength endurance, hockey), training from August 2026, cleared to play by Dr. Pierce in October, program finished Dec 10 2026. OWNER DECISIONS (Dec 10 2026): the client is named "Spencer A."; Dr. Pierce and Tidewater Chiropractic are named. OWNER WARRANTY (Dec 10 2026): Spencer agreed in writing to his story and the video being on the website. RULES FOR THE BLOCK: no figures; third person, past tense; care and clearance are always Dr. Pierce's, and the copy never says OmniFit treated, diagnosed or managed the injury (TIER 1 item 3); no pain-reduction language. THE CLIP: site/video/return-to-hockey-final-session.mp4, served at /assets/video/return-to-hockey-final-session.mp4, is the owner's 22-second cut of Spencer's final session, clean (no on-screen text), only scaled to 720 x 1280 with the sound removed; never the Instagram version (its hook text carries an emoji and its music is not licensed for the site). Self-hosted, never an embed. Cover image site/img/return-to-hockey-final-session-poster.jpg (a frame of the same video). It plays only when the visitor presses play and loads nothing until then. It carries no data-video-title, so site.js sends no video event for it. Moving the story, putting it on another page, replacing the clip or adding a second story is an owner decision.
 
 STANDING COPY RULES
   Reviews: only "4.98 average across 190+ reviews"; never "5.0", "five-star" for the total, "verified", "180+" or "133+".
