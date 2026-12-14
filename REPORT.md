@@ -2,6 +2,26 @@
 
 This file holds the most recent runs, newest last. Everything up to and including the Fascia + Seniors run (43 run sections, 9,160 lines, Territory-Page Propagation of Aug 2026 through Nov 27, 2026) is in `archive/REPORT-through-2026-11-26.md`, byte-identical to how it stood here. A citation of an earlier run by name or item number ("Homepage rebuild run", "item 22", "FST Launch run") points there. The full brief the earlier runs cite is `archive/CANON-full-2026-11-27.md`. The Homepage San Diego run (Nov 27, 2026, the first of that day's three runs; 59 lines) is in `archive/REPORT-through-2026-11-27.md`, byte-identical, moved there at the start of the Rancho Santa Fe no-fee run to keep this file at five runs. The CANON slim-down run (Nov 27, 2026, the second of that day's three; 124 lines) follows it in the same file, byte-identical, moved there at the start of the Stretching video run (Dec 9, 2026) for the same reason. The Wrap-up run (Nov 27, 2026, the third of that day's three; 96 lines) follows them in the same file, byte-identical, moved there at the start of the Client story run (Dec 10, 2026) for the same reason. Nothing in `archive/` is certified, corrected or read on a run.
 
+# Body composition test video run — Egor B.'s test under "The Appointment" on body-composition-testing (owner request Dec 14, 2026)
+
+## What changed
+
+- pages/body-composition-testing.html: a block under the four appointment cards: heading "See the Test, Start to Finish", two short paragraphs, and a 9:16 self-hosted video with a gold play button (same pattern as the Spencer clip on corrective-exercise-post-rehab). Copy beside the clip from 860px, clip under the copy below that. preload="none", never autoplay, data-video-title "Body composition test" so site.js sends video_start / video_complete to GA4 only.
+- site/video/body-composition-test.mp4 (28.4 s, 720 x 1280, H.264 + AAC, 8.9 MB, under Cloudflare's 25 MiB file limit) and site/img/body-composition-test-poster.jpg.
+- CANON.md: THE BODY COMPOSITION TEST VIDEO block after THE SPENCER STORY, and the MEASUREMENT line amended for its video_title.
+
+## Checks
+
+- build.py, build.py --check, certify.py: PASSED. tracktest.js: PASSED (136). mobileaudit.js /body-composition-testing: PASSED.
+- Rendered at 1366 and 390 px: block lays out as intended, no console errors, cover and file both load.
+
+## Judgment calls (each with the condition under which it is wrong)
+
+1. The Business Profile cut (no weight chart) is used, not the 34-second YouTube cut. The chart's line "measured by OmniFit" may not hold for every point (the app chart includes weigh-ins not taken in session; the Dec 8 studio reading was 216.5 lb, the app shows 212). WRONG IF the owner confirms every chart point was measured in session and wants the chart on the site under TIER 2a.
+2. The cover is a frame of the opening shot without the caption, so the play button does not sit on the caption box. WRONG IF the owner wants the captioned frame.
+3. Consent: recorded from the owner's Oct 2026 written approval for Egor B. to be named, plus Egor modelling this video for OmniFit. WRONG IF that approval did not cover video on the website; then the clip comes down until he agrees in writing.
+4. No VideoObject schema added (same reason as the FST run: headers held to exact text, search work downshifted). WRONG IF the owner wants the clip eligible for video results.
+
 # Founders text link run — "Text me" link under each booking button, three Meta click events (owner brief Nov 28, 2026)
 
 Two changes, `/in-home-stretching-founders` only. The owner saw the diff, a phone screenshot and the event map first and approved the merge the same day (Nov 28, 2026); merged to main from branch `ccr-98da5fd3-xhnxug`.

@@ -121,6 +121,27 @@
     #omni-bodycomp .bc-cta-row { flex-direction:column; align-items:center; }
     #omni-bodycomp .bc-btn { width:100%; max-width:300px; text-align:center; }
   }
+
+  /* ── Test video (owner, Dec 14 2026): Egor B.'s body composition test under
+     the four appointment cards. Copy beside a 9:16 clip from 860px up, the
+     clip under the copy below that. Frame and file are both 9:16 and the
+     video is fitted with "contain", so nothing in the picture is cropped. ── */
+  #omni-bodycomp .bc-test-video { max-width:880px; margin:40px auto 0; background:var(--navy-light); border:1px solid var(--white-10); border-radius:var(--radius-lg); padding:28px 24px; text-align:left; }
+  #omni-bodycomp .bc-test-video-copy h3 { font-family:'Playfair Display',serif!important; font-size:1.35rem; font-weight:600; color:var(--white); margin-bottom:10px; }
+  #omni-bodycomp .bc-test-video-copy p { font-size:.95rem; color:var(--white-70); margin-bottom:12px; }
+  #omni-bodycomp .bc-test-video-copy p.bc-video-cap { font-size:12.5px; color:var(--white-50); margin-bottom:0; }
+  #omni-bodycomp .bc-video-frame { position:relative; width:100%; max-width:280px; margin:24px auto 0; aspect-ratio:9 / 16; border-radius:18px; overflow:hidden; background:var(--navy); border:1px solid var(--white-20); box-shadow:0 24px 60px rgba(0,0,0,0.45); }
+  #omni-bodycomp .bc-video { display:block; width:100%; height:100%; object-fit:contain; background:var(--navy); }
+  #omni-bodycomp .bc-video-play { position:absolute; inset:0; width:100%; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg, rgba(10,22,40,0) 55%, rgba(10,22,40,0.35) 100%); border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  #omni-bodycomp .bc-video-play[hidden] { display:none; }
+  #omni-bodycomp .bc-video-play span { display:flex; align-items:center; justify-content:center; width:72px; height:72px; border-radius:50%; background:var(--gold); box-shadow:0 10px 30px rgba(0,0,0,0.45); transition:transform .25s, background .25s; }
+  #omni-bodycomp .bc-video-play:hover span, #omni-bodycomp .bc-video-play:focus-visible span { transform:scale(1.06); background:var(--gold-light); }
+  #omni-bodycomp .bc-video-play:focus-visible { outline:2px solid var(--gold-light); outline-offset:-6px; border-radius:18px; }
+  #omni-bodycomp .bc-video-play svg { width:26px; height:26px; margin-left:4px; fill:var(--navy); }
+  @media (min-width:860px) {
+    #omni-bodycomp .bc-test-video { display:grid; grid-template-columns:minmax(0,1fr) 280px; column-gap:40px; align-items:center; padding:36px 40px; }
+    #omni-bodycomp .bc-video-frame { margin:0; }
+  }
 </style>
 
 <div id="omni-bodycomp">
@@ -333,6 +354,20 @@
           <p>Program recommendations built from your data. The $150 is credited toward your first program, Reset cycle or 5-pack. If not, you keep the data and the plan.</p>
         </article>
       </div>
+
+      <div class="bc-test-video">
+        <div class="bc-test-video-copy">
+          <h3>See the Test, Start to Finish</h3>
+          <p>Egor B., an OmniFit client, walks through his body composition test: the weigh-in, waist and hip by tape, his details going into the Bodystat QuadScan 4000, the electrodes, the scan and the report that comes out of it.</p>
+          <p class="bc-video-cap">28 seconds, with sound. Filmed at Teqneeq FHC in 4S Ranch, December 2026.</p>
+        </div>
+        <div class="bc-video-frame">
+          <video class="bc-video" data-video-title="Body composition test" controls playsinline preload="none" width="720" height="1280" poster="/assets/img/body-composition-test-poster.jpg" aria-label="Egor B.'s body composition test at OmniFit Performance, start to finish: weigh-in, tape measurements, the Bodystat QuadScan 4000, electrodes, the scan and its report. A 28-second video with voiceover">
+            <source src="/assets/video/body-composition-test.mp4" type="video/mp4">
+          </video>
+          <button type="button" class="bc-video-play" aria-label="Play the video" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -460,3 +495,26 @@
   </div>
 
 </div>
+
+<script>
+/* Test video: a gold play button over the cover image. Without this script
+   the browser's own controls show, so the video plays either way. Sends no
+   event: site.js reports the video starting and finishing (video_start,
+   video_complete). */
+(function () {
+  var box = document.querySelector('#omni-bodycomp .bc-video-frame');
+  if (!box) return;
+  var video = box.querySelector('video'), play = box.querySelector('.bc-video-play');
+  if (!video || !play) return;
+  function started() { play.hidden = true; video.setAttribute('controls', ''); }
+  video.removeAttribute('controls');
+  play.hidden = false;
+  play.addEventListener('click', function () {
+    started();
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+    video.focus();
+  });
+  video.addEventListener('play', started);
+})();
+</script>
