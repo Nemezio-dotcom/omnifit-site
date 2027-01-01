@@ -167,6 +167,11 @@ tracking script):
 
 `video_start` and `video_complete` are GA4's own names for video events, so GA4's built-in "Video title" dimension reads `video_title` with no setup. They are engagement, not conversions: do not mark either as a key event. Neither is sent to Meta or OpenAI. In GA4 they appear under Reports > Engagement > Events a day or so after the first play; `video_complete` divided by `video_start` is the share of viewers who watched to the end.
 
+**The founders page was retired Jan 1, 2027** (`/in-home-stretching-founders` now
+301s to `/fascia-stretch-therapy-san-diego`; source in `archive/founders-landing-page/`).
+Everything this file says about it, its inline Calendly embed and its click events
+describes the page as it ran; no built page carries an inline embed today.
+
 **Meta Pixel (Nov 25, 2026; founders click events Nov 28, 2026).** Two things
 reach Meta from every page, both without parameters, and three more from
 `/in-home-stretching-founders` only:

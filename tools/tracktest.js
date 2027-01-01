@@ -629,6 +629,7 @@ async function runFitCheck(page, answers) {
   // ---- 10. Founders landing page: the inline Calendly booking events
   await section("10. Founders landing page: the inline Calendly booking events", async () => {
     const SLUG = "in-home-stretching-founders";
+    if (!require("fs").existsSync(require("path").join(__dirname, "..", "public", `${SLUG}.html`))) { console.log("  skipped: the founders page is retired (Jan 1 2027); no built page carries an inline Calendly embed"); return; }
     const AREA = `localhost+flag /${SLUG}`;
     const t = await newPage(browser);
     // Stand-in for the embed's own frame: a page on calendly.com that posts
@@ -774,6 +775,7 @@ async function runFitCheck(page, answers) {
   // ---- 11. OpenAI's script blocked (an ad blocker): the booking is still reported elsewhere
   await section("11. OpenAI's script blocked (an ad blocker): the booking is still reported elsewhere", async () => {
     const SLUG = "in-home-stretching-founders";
+    if (!require("fs").existsSync(require("path").join(__dirname, "..", "public", `${SLUG}.html`))) { console.log("  skipped: the founders page is retired (Jan 1 2027); no built page carries an inline Calendly embed"); return; }
     const AREA = `localhost+flag /${SLUG}, oaiq.min.js blocked`;
     const t = await newPage(browser);
     const errors = [];

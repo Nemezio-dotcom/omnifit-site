@@ -341,3 +341,13 @@ Judgment calls:
 2. The cover is a frame of the opening shot without the caption, so the play button does not sit on the caption box. WRONG IF the owner wants the captioned frame.
 3. Consent: recorded from the owner's Oct 2026 written approval for Egor B. to be named, plus Egor modelling this video for OmniFit. WRONG IF that approval did not cover video on the website; then the clip comes down until he agrees in writing.
 4. No VideoObject schema added (same reason as the FST run: headers held to exact text, search work downshifted). WRONG IF the owner wants the clip eligible for video results.
+
+# Founders offer retired (owner request Jan 1, 2027)
+
+- The $99 founders rate ended Dec 31, 2026. `/in-home-stretching-founders` is out of the build and 301s to `/fascia-stretch-therapy-san-diego` ($150 First Visit). Source moved to `archive/founders-landing-page/`.
+- The founders Calendly event is turned off, not deleted.
+- CANON.md and DEPLOY.md mark the offer and page as retired; `tools/tracktest.js` sections 10 and 11 skip while the page is not built.
+- The page was already out of the sitemap and llms.txt and linked from nowhere, so no link cleanup was needed.
+- Checks: build.py, build.py --check, certify.py PASSED; tracktest.js PASSED (92; sections 10 and 11 skipped).
+
+Judgment call: the founders branches in `site/site.js` and `tools/certify.py` stay, unused. WRONG IF no founders-style landing page will run again; then they can go.

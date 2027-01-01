@@ -214,7 +214,11 @@ brief, except the founders landing page's layout notes, which are cut to the rul
       Single session    $225, 60 minutes.
       5-session pack    $200 per session ($1,000), expires 8 weeks from
                         purchase.
-      FOUNDERS RATE (owner, Nov 22 2026; Founders run): $99 for the in-home
+      FOUNDERS RATE: ENDED Dec 31, 2026; RETIRED by the owner Jan 1, 2027.
+                        Never quote $99. The page is out of the build, its
+                        URL 301s to the FST page, and its Calendly event is
+                        off. The record of the offer as it ran:
+                        (owner, Nov 22 2026; Founders run): $99 for the in-home
                         First Visit. Applies to the first 5 new in-home
                         Fascia Stretch Therapy clients, or through December
                         31, 2026, whichever comes first. First Visit only,
@@ -243,12 +247,16 @@ brief, except the founders landing page's layout notes, which are cut to the rul
       are arranged with Nemezio after the First Visit (one line says so).
       No other Calendly page is linked for FST. (The words "recovery
       session" and "assessment" in that URL are Calendly's slug, not copy.)
-      ONE EXCEPTION (owner, Nov 22 2026): the founders landing page books on
+      FORMER EXCEPTION (owner, Nov 22 2026; ended Jan 1, 2027, event turned
+      off): the founders landing page booked on
       https://calendly.com/nemezio-omnifittraining/founders-first-visit-in-home-assisted-stretching
       and on nothing else; that link appears on no other surface (certify.py
       fst_booking, both directions). The owner confirms the $99 charge on
       that Calendly event; the repo cannot see payment settings.
-    FOUNDERS LANDING PAGE (owner brief, Nov 21-22 2026; Founders run):
+    FOUNDERS LANDING PAGE: RETIRED Jan 1, 2027 (owner). Source kept in
+      archive/founders-landing-page/; /in-home-stretching-founders 301s to
+      /fascia-stretch-therapy-san-diego. What follows is the record of the
+      page as it ran (owner brief, Nov 21-22 2026; Founders run):
       /in-home-stretching-founders, pages/in-home-stretching-founders.html
       and its header. A Meta ad landing page: one page, one offer, no menu.
       BUILT by build.py LANDING: logo-only header (no announcement bar, no
@@ -843,11 +851,9 @@ KEYWORD OWNERSHIP — A GUIDELINE, NOT A GATE (owner decision, Nov 27 2026)
       cover  in[- ]home personal trainers? (?:in )?solana beach|solana beach in[- ]home personal trainers?
   K30 fascia stretch therapy san diego / fst san diego
       owner  /fascia-stretch-therapy-san-diego
-      also   /in-home-stretching-founders
       match  fasci(?:a|al) stretch therapy|\bFST\b
   K31 assisted stretching san diego
       owner  /fascia-stretch-therapy-san-diego
-      also   /in-home-stretching-founders
       match  assisted stretch(?:ing|es)?
   X01 in-home page carries no other keyword's qualifier
       page   /in-home-personal-trainer-san-diego

@@ -169,8 +169,10 @@ CALENDLY = "https://calendly.com/nemezio-omnifittraining/45min"
 # noindex robots meta, and it is left out of sitemap.xml. Nothing links to it,
 # and nothing on it links away except the footer's Terms and Privacy: the
 # logo is a plain mark, not a link home. check() verifies all of that for
-# every slug here.
-LANDING = {"in-home-stretching-founders"}
+# every slug here. NONE TODAY: the founders page was retired Jan 1, 2027 when
+# its $99 rate ended (source in archive/founders-landing-page/; REDIRECTS
+# sends the URL to the FST page).
+LANDING = set()
 NOINDEX_META = '<meta name="robots" content="noindex, follow">'
 # <!-- IF-ASSET /assets/img/x.jpg --> ... <!-- /IF-ASSET --> keeps its contents
 # only when that file ships in this build, so a slot for an image the owner
@@ -283,6 +285,8 @@ REDIRECTS = [
     ('/is-omnifit-right-for-you', '/fit-check', 301, 'existing'),
     ('/consultation', '/contactform', 301, 'existing'),
     ('/FAQs', '/faqs', 301, 'existing'),
+    ("# Retired Jan 1 2027: the founders rate ended Dec 31 2026", None, None, None),
+    ('/in-home-stretching-founders', '/fascia-stretch-therapy-san-diego', 301, 'retired'),
     ("# Squarespace URL Mappings, pasted by the owner Oct 17 2026 (authoritative, targets unchanged)", None, None, None),
     ('/new-page', '/private-personal-trainer-san-diego', 301, 'Squarespace'),
     ('/new-page-1', '/', 301, 'Squarespace'),
